@@ -5333,6 +5333,7 @@ window.resetKeys = () => {
 window.addEventListener('blur', window.resetKeys);
 window.addEventListener('resize', arrange);
 window.refreshKeys = () => {
+    kb._showKeyLayer('qwertyLayer'); // a new field starts with letters
     arrange();
 };
 // A resize is the result of dragging. Restoring saved geometry here would undo the drag.

@@ -15,6 +15,9 @@ def focus():
     return m.group(1) if m else ''
 def guard():
     f = focus()
+    for _ in range(10):  # none while a window opens
+        if f: break
+        time.sleep(.2); f = focus()
     if not f.startswith(tuple(OWN)): raise SystemExit('stopped: the screen shows ' + f)
 
 @contextlib.contextmanager
@@ -82,7 +85,9 @@ class Page:
         x, y = self.origin()
         return r[0] + x, r[1] + y
     def origin(self):
-        return self.js('[screenX * devicePixelRatio, screenY * devicePixelRatio]')
+        # The page does not know where Android puts it: below the status bar.
+        m = re.search(r' frame=\[(\d+),(\d+)\]', sh('dumpsys window InputMethod'))
+        return int(m.group(1)), int(m.group(2))
     def key(self, name, text=None): tap(*self.at(name if text is None and name[0] in '.#[' else '.kb-key', text or (None if name[0] in '.#[' else name)))
     def letter(self, k): tap(*self.at(f'.kb-key[data-key="{k}"]'))
     def set(self, **settings):
