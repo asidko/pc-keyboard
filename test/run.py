@@ -36,17 +36,12 @@ def typing():
         for k in '1234567890': p.key('.kb-numpad .kb-key', k)
     check('digits', last(after(digits)), '1234567890')
     p.key('.kb-numpad-back'); p.key('Sym'); time.sleep(.2); shot(out + '/portrait-sym.png')
-    after(lambda: p.letter('1'))
-    def plain():
-        for k in "`-=[];',./": p.letter(k)
-        tap(*p.at('#pcLayer .pc-symbol', '|\\'))
-    check('symbols', last(after(plain, .6)), "12345678901`-=[];',./\\")
-    def shifted_symbols():
-        for k in '`1234567890': p.key('#pcLayer .kb-shift'); p.letter(k)
-    check('symbols with Shift', last(after(shifted_symbols, .6)), "12345678901`-=[];',./\\~!@#$%^&*()")
-    def by_swipe():
-        for k in '-=[];,./': x, y = p.at(f'#pcLayer [data-key="{k}"]'); swipe(x, y, x, y - 170)
-    check('symbols by swiping up', last(after(by_swipe, .6)), lambda t: t and t.endswith('()_+{}:<>?'))
+    def page(keys):
+        for k in keys: p.key('#signLayer .kb-sign', k)
+    first, second = '1234567890@#$_&-+()/*"\':;!?,.', '~`|•√π÷×§∆£¢€¥^°={}\\%©®™✓[]<>'
+    check('symbols', last(after(lambda: page(first), .6)), '1234567890' + first)
+    p.key('=\\<'); time.sleep(.2); shot(out + '/portrait-sym2.png')
+    check('symbols, page 2', last(after(lambda: page(second), .6)), '1234567890' + first + second)
     p.key('ABC')
     check('Home', last(after(lambda: p.key('[data-arg-key=Home]')), 'sel '), '0 0')
     check('→', last(after(lambda: p.key('[data-arg-key=ArrowRight]')), 'sel '), '1 1')
@@ -74,7 +69,7 @@ def typing():
     p.set(controls='block', gap='8'); shot(out + '/portrait-space.png')
     p.set(gap='2', languages='en,ru,uk')
     after(lambda: chord('a')); after(lambda: p.key('.kb-letters .kb-icon', '⌫'))
-    for lang, rows in (('ru', 'йцукенгшщзхъфывапролджэячсмитьбю'), ('uk', 'йцукенгшщзхїфівапролджєячсмитьбю')):
+    for lang, rows in (('ru', 'йцукенгшщзхфывапролджэячсмитьбю'), ('uk', 'йцукенгшщзхфівапролджєячсмитьбю')):
         p.key('[aria-label="Android keyboard"]'); time.sleep(.3); shot(out + f'/portrait-{lang}.png'); log(True)
         for k in rows: p.letter(k)
         time.sleep(.4); check('letters ' + lang, last(log()), rows)

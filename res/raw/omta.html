@@ -6,7 +6,8 @@
      no settings that only PocketNT has; settings for the space between keys, for the keys of a PC in one line and for the
      languages; layouts for Russian and Ukrainian; settings are kept by the app, which has pages for them, too; the editors of
      clips and snippets take the keys of this keyboard; the symbols used last stay in memory and are never stored;
-     terminal codes in shortcuts and snippets become key presses; Sym shows a whole PC keyboard, each symbol in its place. -->
+     terminal codes in shortcuts and snippets become key presses; Sym shows two pages
+     of symbols in the places that Gboard has made usual. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -962,16 +963,15 @@ body.theme-light {
 #softKeyboard .kb-letters .kb-icon svg { width:1.25em; height:1.25em; }
 #softKeyboard .kb-numpad .kb-number { font-size:var(--letter-size); font-weight:500; }
 #softKeyboard .kb-symbol-scroll .kb-key:not(.sym-multi) { font-size:var(--letter-size); font-weight:500; }
-/* A whole PC keyboard, in the height of the letters: five rows in place of four. Widths are those of a real one, 15 keys in a row. */
-#pcLayer { --pc-key:calc((4 * var(--kb-expanded-key-height) - 2px) / 5); }
-#pcLayer .kb-row {
-    --kb-expanded-key-height:var(--pc-key);
-    --letter-size:clamp(9px,min(3.2 * var(--key-unit),.46 * var(--pc-key)),20px);
+/* The letter that shares a key with another one: hold the key for it. */
+#dock #softKeyboard .kb-letter[data-hold] { position:relative; }
+#dock #softKeyboard .kb-letter[data-hold]::after {
+    content:attr(data-hold); position:absolute; top:3px; right:12%; line-height:1;
+    font-size:max(8px,calc(.6 * var(--letter-size))); color:var(--omt-accent);
 }
-#dock #softKeyboard #pcLayer .kb-key { flex:var(--w,1) 0 0; padding:0; }
-#dock #softKeyboard #pcLayer .kb-key.pc-symbol { flex-direction:row; gap:clamp(2px,.8 * var(--key-unit),9px); }
-#dock #softKeyboard #pcLayer .pc-symbol .kb-alt { font-size:var(--letter-size); font-weight:500; color:var(--omt-accent); }
-#pcLayer .kb-shift svg { width:17px; height:17px; }
+/* Symbols: four rows as the letters have, so that the height stays. */
+#dock #softKeyboard #signLayer .kb-key { flex:var(--w,1) 0 0; padding:0; }
+#dock #softKeyboard #signLayer .kb-sign { font-size:var(--letter-size); font-weight:500; }
 /* The keys of a PC in one line that scrolls, as PocketNT shows them above Android's keyboard. */
 #softKeyboard #kbLine { display:flex; height:40px; margin-bottom:2px; }
 #softKeyboard .kb-line { display:flex; flex:1; min-width:0; overflow:auto hidden; overscroll-behavior-x:contain; scrollbar-width:none; }
@@ -1049,7 +1049,7 @@ body.theme-light {
                 <!-- QWERTY 层(由 LAYOUTS 配置渲染) -->
                 <div id="qwertyLayer"></div>
                 <div id="numPadLayer" style="display:none"></div>
-                <div id="pcLayer" style="display:none"></div>
+                <div id="signLayer" style="display:none"></div>
 
                 <!-- 符号层([123]):分组网格 + 底部 tab 行(SYM_TABS 配置驱动) -->
                 <div id="symbolLayer" style="display:none">
@@ -1595,32 +1595,19 @@ const KB_CONFIG = {
     },
     "ru": {
       "rows": [
-        "йцукенгшщзхъ",
+        "йцукенгшщзх",
         { "keys": "фывапролджэ", "indent": true },
         { "keys": "ячсмитьбю", "shift": true, "bksp": true }
       ],
-      "alts": {
-        "й": "1", "ц": "2", "у": "3", "к": "4", "е": { "c": ["5", "Ё", "ё"], "up": "5", "down": null }, "н": "6", "г": "7", "ш": "8",
-        "щ": "9", "з": "0", "х": "[", "ъ": "]",
-        "ф": "-", "ы": "/", "в": ":", "а": ";", "п": "(", "р": ")", "о": "~", "л": "'", "д": "\"", "ж": "=", "э": "+",
-        "я": "@", "ч": "_", "с": "#", "м": "&", "и": "?", "т": "!", "ь": "$", "б": "«", "ю": "»",
-        ".": ","
-      }
+      "alts": {"й": "1", "ц": "2", "у": "3", "к": "4", "е": {"c": ["5", "Ё", "ё"], "up": "5", "down": null, "hold": "ё"}, "н": "6", "г": "7", "ш": "8", "щ": "9", "з": "0", "х": "%", "ф": "@", "ы": "#", "в": "₽", "а": "_", "п": "&", "р": "-", "о": "+", "л": "(", "д": ")", "ж": "/", "э": "=", "я": "*", "ч": "\"", "с": "'", "м": ":", "и": ";", "т": "!", "ь": {"c": ["?", "Ъ", "ъ"], "up": "?", "down": null, "hold": "ъ"}, "б": "«", "ю": "»", ".": ","}
     },
     "uk": {
       "rows": [
-        "йцукенгшщзхї",
+        "йцукенгшщзх",
         { "keys": "фівапролджє", "indent": true },
         { "keys": "ячсмитьбю", "shift": true, "bksp": true }
       ],
-      "alts": {
-        "й": "1", "ц": "2", "у": "3", "к": "4", "е": "5", "н": "6", "г": { "c": ["7", "Ґ", "ґ"], "up": "7", "down": null }, "ш": "8",
-        "щ": "9", "з": "0", "х": "[", "ї": "]",
-        "ф": "-", "і": "/", "в": ":", "а": ";", "п": "(", "р": ")", "о": "~", "л": "'", "д": "\"", "ж": "=", "є": "+",
-        "я": "@", "ч": "_", "с": "#", "м": "&", "и": "?", "т": "!", "ь": { "c": ["$", "'"], "up": "$", "down": null },
-        "б": "«", "ю": "»",
-        ".": ","
-      }
+      "alts": {"й": "1", "ц": "2", "у": "3", "к": "4", "е": "5", "н": "6", "г": {"c": ["7", "Ґ", "ґ"], "up": "7", "down": null, "hold": "ґ"}, "ш": "8", "щ": "9", "з": "0", "х": "%", "ф": "@", "і": {"c": ["#", "Ї", "ї"], "up": "#", "down": null, "hold": "ї"}, "в": "₴", "а": "_", "п": "&", "р": "-", "о": "+", "л": "(", "д": ")", "ж": "/", "є": "=", "я": "*", "ч": "\"", "с": "'", "м": ":", "и": ";", "т": "!", "ь": {"c": ["?", "'"], "up": "?", "down": null, "hold": "'"}, "б": "«", "ю": "»", ".": ","}
     }
   },
   "symTabs": [
@@ -3640,7 +3627,7 @@ class SoftKeyboard {
 
     // ===== 布局(alts 规范化访问) =====
     _alts() {
-        if (this._pc) return PC_ALTS;
+        if (this._signs) return SIGN_ALTS;
         return this._letterLayout().alts || {};
     }
 
@@ -3678,6 +3665,7 @@ class SoftKeyboard {
             if (cfg) btn.setAttribute('data-lp', 'popup');
             btn.innerHTML = (globalThis.__omtTrustedHtml || ((v) => v))('<span class="kb-alt"></span><span class="kb-main"></span>');
             btn.querySelector('.kb-alt').textContent = cfg ? cfg.up : '';
+            if (cfg?.hold) btn.dataset.hold = cfg.hold.toUpperCase();
             btn.addEventListener('click', () => this.sendSoftKey(k));
             this._bindKeyTouch(btn);
             return btn;
@@ -3760,8 +3748,9 @@ class SoftKeyboard {
 
     // ===== 字母、符号、数字层 =====
     _showKeyLayer(id) {
-        this._pc = id === 'pcLayer';
-        for (const name of ['qwertyLayer', 'symbolLayer', 'numPadLayer', 'pcLayer']) {
+        this._signs = id === 'signLayer';
+        if (this._signs) { signTyped = false; showSigns(0); }
+        for (const name of ['qwertyLayer', 'symbolLayer', 'numPadLayer', 'signLayer']) {
             const layer = document.getElementById(name);
             if (layer) layer.style.display = name === id ? 'block' : 'none';
         }
@@ -3770,7 +3759,7 @@ class SoftKeyboard {
     }
 
     toggleSymbolLayer() {
-        this._showKeyLayer(this._pc ? 'qwertyLayer' : 'pcLayer');
+        this._showKeyLayer(this._signs ? 'qwertyLayer' : 'signLayer');
     }
 
     showNumberPad() {
@@ -3805,7 +3794,7 @@ class SoftKeyboard {
             ['1', '2', '3', makeKey('−', () => this.sendSoftKey('-'), { special: true })],
             ['4', '5', '6', makeKey(this._keyboardT('softkey_space'), () => this.sendSoftKey(' '), { special: true })],
             ['7', '8', '9', makeKey('⌫', () => this.sendSoftKey('Backspace'), { special: true, repeat: true, title: 'softkey_backspace' })],
-            [makeKey(this._keyboardT('softkey_symbols'), () => this._showKeyLayer('pcLayer'), { special: true }),
+            [makeKey(this._keyboardT('softkey_symbols'), () => this._showKeyLayer('signLayer'), { special: true }),
                 '0', '.', enter],
         ];
         for (const key of rows.flat()) grid.append(typeof key === 'string' ? makeKey(key, () => this.sendSoftKey(key)) : key);
@@ -3989,8 +3978,9 @@ class SoftKeyboard {
         });
         this._popup = { key, cells, sel: null };
         // 默认选中大写格(倒数第二);无大写键选中末格
-        // On the PC layer: what Shift would write.
-        this._setPopupSel(cells[this._pc ? cells.findIndex(c => c.ch === cfg.up) : cells.length - (upper !== key ? 2 : 1)].el);
+        const joined = cfg.hold && (this.modifiers.shift || this.modifiers.caps ? cfg.hold.toUpperCase() : cfg.hold);
+        if (joined) this._setPopupSel((cells.find(c => c.ch === joined) ?? cells[0]).el);
+        else this._setPopupSel(cells[cells.length - (upper !== key ? 2 : 1)].el);
     }
 
     _setPopupSel(el) {
@@ -4126,6 +4116,7 @@ class SoftKeyboard {
         if (cancel || p.cancelled) return; // 拖出取消:松手不发送任何内容
         const selCell = p.cells.find(c => c?.el === p.sel);
         if (selCell && selCell.ch !== undefined && selCell.ch !== p.key) {
+            if (this._signs) signTyped = true;
             if (typeof selCell.ch === 'number') keyOut(selCell.ch, 8);
             else this._sendLiteral(selCell.ch);
             this.clearModifiers();
@@ -4845,10 +4836,12 @@ window.__omtSoftKeyboard = { SoftKeyboard, layouts: KB_CONFIG.layouts };
 const byId = id => document.getElementById(id);
 const KB_LAYOUTS = window.__omtSoftKeyboard.layouts;
 const dock = byId('dock');
-// What hangs above each key of a US keyboard, and what it offers when held.
-const PC_ALTS = Object.fromEntries(Object.entries({ '`':'~', 1:'!¡', 2:'@', 3:'#№', 4:'$€£₴₽¥', 5:'%‰', 6:'^', 7:'&§', 8:'*•×', 9:'(', 0:')°',
-    '-':'_–—', '=':'+±≠', '[':'{«', ']':'}»', '\\':'|', ';':':', "'":'"‘’“”', ',':'<≤', '.':'>≥…', '/':'?¿' })
-    .map(([key, more]) => [key, { c:[...more], up:more[0], down:null }]));
+// What a symbol offers when held; letting go at once gives the first.
+const SIGN_ALTS = Object.fromEntries(Object.entries({ 1:'¹½⅓¼⅛', 2:'²⅔', 3:'³¾⅜', 4:'⁴', 5:'⅝', 7:'⅞', 0:'ⁿ∅', '#':'№', '&':'§', '-':'–—·', '+':'±',
+    '(':'[{<', ')':']}>', '*':'†‡★', '"':'“”„«»', "'":'‘’‚‹›', '!':'¡', '?':'¿‽', ',':'‚„', '.':'…', '•':'♪♥♠♦♣', 'π':'ΠΩμ', '^':'↑↓←→', '°':'′″', '=':'≠≈∞',
+    '%':'‰℅', '<':'≤«‹', '>':'≥»›', '§':'¶' })
+    .map(([key, more]) => [key, { c:[...more], up:null, down:null, hold:more[0] }]));
+const MONEY = { en:'$€£₴₽¥¢', ru:'₽$€₴£¥¢', uk:'₴$€£₽¥¢' };
 const LANGUAGES = { en: 'English', ru: 'Русский', uk: 'Українська' };
 let languages, language;
 function readLanguages() {
@@ -4863,11 +4856,12 @@ function renderLetters() {
     const shift = byId('skShift');
     shift.classList.toggle('active', kb.modifiers.shift);
     shift.classList.toggle('locked', kb.modifiers.caps);
+    renderSigns();
     applyGap(savedGap());
 }
 function nextLanguage() {
     if (languages.length < 2) return Phone.ime();
-    if (kb._pc) kb._showKeyLayer('qwertyLayer');
+    if (kb._signs) kb._showKeyLayer('qwertyLayer');
     language = languages[(languages.indexOf(language) + 1) % languages.length];
     store.setItem('language', language);
     renderLetters();
@@ -5008,81 +5002,74 @@ function bindLineKey(button, repeats) {
     });
     button.addEventListener('contextmenu', e => e.preventDefault());
 }
-// ---- Symbols: a whole PC keyboard ----
-// The mark on the left of a key is the one with Shift: swipe up, hold, or tap Shift first.
-function renderPc() {
-    const row = () => {
-        const line = document.createElement('div');
-        line.className = 'kb-row kb-letters';
-        byId('pcLayer').append(line);
-        return line;
-    };
-    const add = (line, button, width) => {
-        button.type = 'button';
-        button.classList.add('kb-key');
-        if (width) button.style.setProperty('--w', width);
-        kb._bindKeyTouch(button);
-        line.append(button);
-    };
-    const special = (line, text, width, action, lp, like) => {
-        const button = document.createElement('button');
-        button.className = 'kb-special';
-        button.textContent = text;
-        if (like) {  // the picture of a key that the letters have, too
-            const other = document.querySelector('#qwertyLayer ' + like);
-            button.replaceChildren(...[...other.childNodes].map(node => node.cloneNode(true)));
-            button.classList.add('kb-icon');
-            button.setAttribute('aria-label', other.getAttribute('aria-label') ?? '');
-        }
-        if (lp) button.dataset.lp = lp;
-        button.onclick = action;
-        add(line, button, width);
-        return button;
-    };
-    const letters = (line, keys) => {
-        for (const key of keys) {
-            const button = document.createElement('button'), alt = PC_ALTS[key];
-            button.className = alt ? 'kb-letter pc-symbol' : 'kb-letter';
-            button.dataset.key = key;
-            if (alt) button.dataset.lp = 'popup';
-            for (const [name, text] of [['kb-alt', alt?.up], ['kb-main', key.toUpperCase()]]) if (text) {
-                const span = document.createElement('span');
-                span.className = name;
-                span.textContent = text;
-                button.append(span);
+// ---- Symbols: two pages, each symbol where Gboard has it ----
+let signTyped = false;
+function renderSigns() {
+    const money = MONEY[language][0];
+    SIGN_ALTS[money] = { c:[...MONEY[language]].slice(1), up:null, down:null, hold:MONEY[language][1] };
+    const pages = [['1234567890', `@#${money}_&-+()/`, `*"':;!?`, ',', '.'], ['~`|•√π÷×§∆', '£¢€¥^°={}\\', '%©®™✓[]', '<', '>']];
+    const both = pages.map((keys, at) => {
+        const page = document.createElement('div');
+        page.hidden = at > 0;
+        const row = () => {
+            const line = document.createElement('div');
+            line.className = 'kb-row kb-letters';
+            page.append(line);
+            return line;
+        };
+        const add = (line, button, width) => {
+            button.type = 'button';
+            if (width) button.style.setProperty('--w', width);
+            kb._bindKeyTouch(button);
+            line.append(button);
+            return button;
+        };
+        const special = (line, text, width, action, lp) => {
+            const button = document.createElement('button');
+            button.className = 'kb-key kb-special';
+            button.textContent = text;
+            if (lp) button.dataset.lp = lp;
+            button.onclick = action;
+            return add(line, button, width);
+        };
+        const signs = (line, text) => {
+            for (const key of text) {
+                const button = document.createElement('button');
+                button.className = 'kb-key kb-sign';
+                button.dataset.key = key;
+                button.textContent = key;
+                if (SIGN_ALTS[key]) button.dataset.lp = 'popup';
+                button.onclick = () => kb.sendSoftKey(key);
+                add(line, button);
             }
-            button.onclick = () => kb.sendSoftKey(key);
-            add(line, button);
-        }
-    };
-    const shift = (line, width) => {
-        const button = special(line, '', width, () => kb.toggleShiftOneShot(), 'lock', '.kb-shift');
-        button.classList.replace('kb-special', 'kb-mod');
-        button.classList.add('kb-shift', 'shift-copy');
-    };
-    let line = row();
-    letters(line, '`1234567890-=');
-    special(line, '⌫', 2, () => kb.sendSoftKey('Backspace'), 'repeat').classList.add('kb-icon');
-    line = row();
-    special(line, 'Tab', 1.5, () => kb.sendSoftKey('Tab'), 'repeat');
-    letters(line, 'qwertyuiop[]\\');
-    line.lastChild.style.setProperty('--w', 1.5);
-    line = row();
-    special(line, 'Caps', 1.75, () => kb.modifiers.caps ? kb.unlockShift() : kb.lockShift());
-    letters(line, "asdfghjkl;'");
-    special(line, '', 2.25, () => kb.sendSoftKey('Enter'), 'repeat', '.kb-enter').classList.add('kb-enter');
-    line = row();
-    shift(line, 2.25);
-    letters(line, 'zxcvbnm,./');
-    shift(line, 2.75);
-    line = row();
-    special(line, 'ABC', 2.25, () => kb.toggleSymbolLayer()).classList.add('kb-symbol-toggle');
-    special(line, '123', 1.5, () => kb.showNumberPad());
-    special(line, i18n.t('softkey_space'), 6.25, () => kb.sendSoftKey(' ')).classList.add('kb-space');
-    special(line, '', 1.5, () => setFloating(!floating), null, '.kb-undock').classList.add('kb-undock');
-    special(line, '', 1.5, nextLanguage, 'ime', '.kb-undock + .kb-key');
-    special(line, '▼', 1.5, () => Phone.hide()).classList.add('kb-icon', 'kb-hide');
-    kb.updateKeyLabels();
+        };
+        // As in Gboard: a space or Enter after a symbol brings the letters back.
+        const end = key => () => {
+            const back = signTyped;
+            kb.sendSoftKey(key);
+            if (back) kb._showKeyLayer('qwertyLayer');
+        };
+        signs(row(), keys[0]);
+        signs(row(), keys[1]);
+        let line = row();
+        special(line, at ? '?123' : '=\\<', 1.5, () => showSigns(1 - at));
+        signs(line, keys[2]);
+        special(line, '⌫', 1.5, () => kb.sendSoftKey('Backspace'), 'repeat').classList.add('kb-icon');
+        line = row();
+        special(line, 'ABC', 1.5, () => kb.toggleSymbolLayer()).classList.add('kb-symbol-toggle');
+        signs(line, keys[3]);
+        special(line, '123', 1, () => kb.showNumberPad());
+        special(line, languages.length > 1 ? LANGUAGES[language] : i18n.t('softkey_space'), 4, end(' ')).classList.add('kb-space');
+        signs(line, keys[4]);
+        const enter = special(line, '', 1.5, end('Enter'));
+        enter.replaceChildren(document.querySelector('#qwertyLayer .kb-enter svg').cloneNode(true));
+        enter.classList.add('kb-icon', 'kb-enter');
+        return page;
+    });
+    byId('signLayer').replaceChildren(...both);
+}
+function showSigns(page) {
+    [...byId('signLayer').children].forEach((one, at) => { one.hidden = at !== page; });
 }
 const CONTROLS = zh ? { block: '按键区', line: '单行' } : { block: 'Key block', line: 'One line' };
 byId('controlsTitle').textContent = zh ? '功能键' : 'PC keys';
@@ -5134,13 +5121,17 @@ const special = { Backspace:8, Tab:9, Enter:13, Escape:27, ' ':32, PageUp:33,
     '.':190, '/':191, '\x60':192, '[':219, '\\':220, ']':221, "'":222 };
 function keyAt(letter) {
     const places = [81,87,69,82,84,89,85,73,79,80,219,221, 65,83,68,70,71,72,74,75,76,186,222, 90,88,67,86,66,78,77,188,190];
-    for (const name of ['ru', 'uk']) {
-        const i = KB_LAYOUTS[name].rows.map(row => row.keys ?? row).join('').indexOf(letter);
+    for (const keys of ['йцукенгшщзхъфывапролджэячсмитьбю', 'йцукенгшщзхїфівапролджєячсмитьбю']) {
+        const i = keys.indexOf(letter);
         if (i >= 0) return places[i];
     }
     return { 'ё':192, 'ґ':220 }[letter];
 }
 function keyStroke(key, mods) {
+    if (kb._signs && key.length === 1 && key !== ' ') {
+        signTyped = true;
+        if (!mods.ctrl && !mods.alt && !armed && !held) return textOut(key);
+    }
     let vk = special[key];
     if (/^[a-z0-9]$/i.test(key)) vk = key.toUpperCase().charCodeAt(0);
     if (/^F([1-9]|1[012])$/.test(key)) vk = 111 + Number(key.slice(1));
@@ -5394,7 +5385,7 @@ new MutationObserver(report).observe(dock, {attributes:true, subtree:true, child
 window.app = kb;
 applyControls();
 kb.setup();
-renderPc();
+renderSigns();
 arrange();
 // The app's own pages have changed a setting.
 window.reloadSettings = () => {
