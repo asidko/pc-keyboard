@@ -1,10 +1,10 @@
-"""Helps the tests: starts our own test app with our keyboard, taps keys of the page by name, and always puts the user's keyboard back.
+"""Helps the tests: starts our own test app with our keyboard, taps keys of the page by name, and leaves our keyboard chosen.
 Taps only while our own window has the focus, so that nothing lands in another app."""
 import base64, contextlib, json, os, re, socket, struct, subprocess, time, urllib.request
 
 SERIAL = open(os.environ['TMPDIR'] + '/serial').read().strip()
 IME = 'org.pckeyboard.ime/.KeyboardService'
-OWN = ('org.pckeyboard.test/', 'org.pckeyboard.ime/')
+OWN = ['org.pckeyboard.test/', 'org.pckeyboard.ime/']
 
 def adb(*a, raw=False):
     r = subprocess.run(['adb', '-s', SERIAL, *a], capture_output=True, timeout=60)
@@ -15,17 +15,16 @@ def focus():
     return m.group(1) if m else ''
 def guard():
     f = focus()
-    if not f.startswith(OWN): raise SystemExit('stopped: the screen shows ' + f)
+    if not f.startswith(tuple(OWN)): raise SystemExit('stopped: the screen shows ' + f)
 
 @contextlib.contextmanager
 def keyboard():
-    before = sh('settings get secure default_input_method').strip()
-    assert before and before != 'null', before
-    try:
-        print(sh(f'ime enable {IME}').strip()); print(sh(f'ime set {IME}').strip())
-        yield
+    """Our keyboard, which also stays afterwards: the user types with it."""
+    sh(f'ime enable {IME}'); print(sh(f'ime set {IME}').strip())
+    try: yield
     finally:
-        print(sh(f'ime set {before}').strip(), '| default is', sh('settings get secure default_input_method').strip())
+        sh('am force-stop org.pckeyboard.test')
+        print('default is', sh('settings get secure default_input_method').strip())
 
 def field(kind='lines', turn=1):
     sh('am force-stop org.pckeyboard.test')
@@ -83,5 +82,9 @@ class Page:
         x, y = self.origin()
         return r[0] + x, r[1] + y
     def origin(self):
-        if not hasattr(self, 'o'): self.o = (0, 0)
-        return self.o
+        return self.js('[screenX * devicePixelRatio, screenY * devicePixelRatio]')
+    def key(self, name, text=None): tap(*self.at(name if text is None and name[0] in '.#[' else '.kb-key', text or (None if name[0] in '.#[' else name)))
+    def letter(self, k): tap(*self.at(f'.kb-key[data-key="{k}"]'))
+    def set(self, **settings):
+        self.js(f"Object.entries({json.dumps(settings)}).forEach(([k, v]) => store.setItem(k.replace('_', '.'), v)); reloadSettings()")
+        time.sleep(.4)

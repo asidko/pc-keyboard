@@ -50,6 +50,11 @@ public final class TestActivity extends Activity {
         Button beside = new Button(this);
         beside.setText("touch me");
         beside.setOnClickListener(v -> Log.i(TAG, "button"));
+        beside.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int[] at = new int[2];
+            v.getLocationOnScreen(at);
+            Log.i(TAG, "at " + (at[0] + 150) + " " + (at[1] + v.getHeight() / 2));
+        });
         list.addView(field);
         list.addView(beside);
         setContentView(list);
