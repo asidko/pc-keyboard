@@ -2,6 +2,9 @@
 <!-- Adapted with the author's permission from Oh My Term (OMTA), revision 76909f167ccf041d29516a30c40999c52a6ae676.
      https://github.com/oh-my-term/oh-my-term
      web/src keyboard markup, styles, i18n, kb-config.json and soft_keyboard.js. -->
+<!-- Taken from PocketNT (https://github.com/everettjf/PocketNT, revision fab43f1c, GPL v3) and changed for PC Keyboard on 2026-12-31:
+     no settings that only PocketNT has, a setting for the space between keys, the editors of clips and snippets take the
+     keys of this keyboard, and the symbols used last stay in memory and are never stored. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -957,6 +960,18 @@ body.theme-light {
 #softKeyboard .kb-letters .kb-icon svg { width:1.25em; height:1.25em; }
 #softKeyboard .kb-numpad .kb-number { font-size:var(--letter-size); font-weight:500; }
 #softKeyboard .kb-symbol-scroll .kb-key:not(.sym-multi) { font-size:var(--letter-size); font-weight:500; }
+/* More space between the keys to type with. It is part of the key, only not painted: a tap or a swipe that starts
+   there still counts. --key-gap comes on top of the 2px that are always there. */
+#dock.spaced #softKeyboard :is(.kb-letters,.kb-numpad,#symTabRow) .kb-key {
+    --gap-x:calc(var(--key-gap) / 2);
+    --gap-y:min(var(--gap-x),.08 * var(--kb-expanded-key-height));
+    border:solid transparent; border-width:var(--gap-y) var(--gap-x);
+    border-radius:calc(6px + var(--gap-x)) / calc(6px + var(--gap-y));
+    background-clip:padding-box !important;
+}
+#gapHelp { grid-column:1 / -1; line-height:1.4 !important; padding-bottom:4px; }
+#dock:has(dialog[open]) #kbLibraryPanel { visibility:hidden; }
+#dock .kb-library-editor { z-index:200; }
 #dock .floating-keyboard-grip { left:21px; }
 #dock .floating-keyboard-close { right:21px; }
 .floating-keyboard { bottom:auto; right:auto; }
@@ -1051,15 +1066,15 @@ body.theme-light {
                             <button data-mode="0"></button>
                         </div>
                     </div>
-                    <label class="st-toggle">
+                    <label class="st-toggle" hidden>
                         <input type="checkbox" id="castSafeLeft">
                         <span id="castSafeLeftLabel"></span>
                     </label>
-                    <label class="st-toggle">
+                    <label class="st-toggle" hidden>
                         <input type="checkbox" id="prefer">
                         <span id="preferLabel"></span>
                     </label>
-                    <label class="st-toggle">
+                    <label class="st-toggle" hidden>
                         <input type="checkbox" id="autoOpen">
                         <span id="autoLabel"></span>
                     </label>
@@ -1075,6 +1090,21 @@ body.theme-light {
                         </span>
                     </label>
                     <div class="st-range kb-height-settings"></div>
+                    <div class="st-range" id="gapSettings">
+                        <div class="st-row-title">
+                            <label for="gapLevel" id="gapTitle"></label>
+                            <button class="st-reset" type="button" id="gapReset">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.2 7"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="st-value">
+                            <input id="gapLevel" type="range" min="2" max="12" step="1" value="2">
+                            <output id="gapValue" for="gapLevel">2 px</output>
+                        </div>
+                        <div class="st-help-line" id="gapHelp"></div>
+                    </div>
                     <label class="st-toggle">
                         <input type="checkbox" id="setFlick" checked data-act="set-flick-gesture">
                         <span data-i18n="softkey_flick_anim">Flick animation</span>
@@ -3798,8 +3828,8 @@ class SoftKeyboard {
 
     _loadRecent(excluded = this._recentExcludedSymbols()) {
         try {
-            const raw = localStorage.getItem('terminal_kb_recent');
-            if (raw) return JSON.parse(raw)
+            const raw = this._recent; // in memory only: nothing typed is stored
+            if (raw) return raw
                 .map(x => (typeof x === 'string' ? { t: x, seq: x } : x))
                 .filter(x => typeof x?.t === 'string' && typeof x.seq === 'string'
                     && (x.t !== x.seq || !excluded.has(x.t)))
@@ -3809,12 +3839,13 @@ class SoftKeyboard {
     }
 
     _pushRecent(t, seq) {
+        if (Phone.secret()) return; // a password
         const excluded = this._recentExcludedSymbols();
         if (t === seq && excluded.has(t)) return;
         let r = this._loadRecent(excluded).filter(x => x.t !== t);
         r.unshift({ t, seq });
         if (r.length > 15) r = r.slice(0, 15);
-        try { localStorage.setItem('terminal_kb_recent', JSON.stringify(r)); } catch (e) { /* ignore */ }
+        this._recent = r;
     }
 
     sendSymKey(t, seq) {
@@ -4010,7 +4041,7 @@ class SoftKeyboard {
         if (cancel || p.cancelled) return; // 拖出取消:松手不发送任何内容
         const selCell = p.cells.find(c => c?.el === p.sel);
         if (selCell && selCell.ch !== undefined && selCell.ch !== p.key) {
-            if (typeof selCell.ch === 'number') Phone.press(selCell.ch, 8);
+            if (typeof selCell.ch === 'number') keyOut(selCell.ch, 8);
             else this._sendLiteral(selCell.ch);
             this.clearModifiers();
         } else if (p.key != null) {
@@ -4363,7 +4394,7 @@ class SoftKeyboard {
         this._libraryImeInsets = null;
         this._libraryViewportHeight = window.visualViewport?.height ?? window.innerHeight;
         this._libraryViewportWidth = window.innerWidth;
-        dialog.showModal();
+        dialog.show(); // not modal: the keys below must stay usable
         const unregister = this.host.registerPopupEscape?.(dialog, () => dialog.close());
         dialog.addEventListener('close', () => {
             unregister?.();
@@ -4730,8 +4761,6 @@ i18n.apply();
 byId('about').textContent = zh ? '关于' : 'About';
 byId('about').onclick = () => Phone.about();
 byId('castSafeLeftLabel').textContent = zh ? '投屏键盘左侧避让安全区' : 'Left safe area for casting keyboard';
-byId('castSafeLeft').checked = Phone.castSafeLeft();
-byId('castSafeLeft').onchange = e => Phone.setCastSafeLeft(e.target.checked);
 byId('themeTitle').textContent = zh ? '色彩模式' : 'Color mode';
 const themeChoices = byId('keyboardTheme').querySelectorAll('button');
 const themeNames = zh ? ['跟随', '亮色', '暗色'] : ['System', 'Light', 'Dark'];
@@ -4752,10 +4781,42 @@ window.refreshKeyboardTheme = () => {
 window.refreshKeyboardTheme();
 byId('autoLabel').textContent = zh ? '竖屏自动显示键盘' : 'Open automatically in portrait';
 byId('preferLabel').textContent = zh ? '默认使用内建软键盘' : 'Use the built-in keyboard by default';
-byId('prefer').checked = Phone.preferred();
-byId('prefer').onchange = e => Phone.setPreferred(e.target.checked);
-byId('autoOpen').checked = Phone.autoOpen();
-byId('autoOpen').onchange = e => Phone.setAutoOpen(e.target.checked);
+
+// The keyboard's window never has the focus of Android, so its own editors get the keys from here.
+let lastField = null;
+document.addEventListener('focusin', e => {
+    if (e.target.matches('dialog input, dialog textarea')) lastField = e.target;
+});
+function editorField() {
+    const editor = document.querySelector('dialog[open]');
+    if (!editor) return null;
+    const field = editor.contains(lastField) ? lastField : editor.querySelector('input,textarea');
+    if (document.activeElement !== field) field.focus();
+    return field;
+}
+function textOut(text) {
+    if (editorField()) document.execCommand('insertText', false, text);
+    else Phone.text(text);
+}
+function keyOut(vk, mask) {
+    const field = editorField();
+    if (!field) return Phone.press(vk, mask);
+    const char = Phone.character(vk, !!(mask & 1));
+    const moves = { 35:['forward','lineboundary'], 36:['backward','lineboundary'], 37:['backward','character'],
+        38:['backward','line'], 39:['forward','character'], 40:['forward','line'] };
+    if (mask === 2 && vk === 65) field.select();
+    else if (mask === 2 && vk === 86) document.execCommand('insertText', false, Phone.readClipboard());
+    else if (mask & ~1) return;
+    else if (char) document.execCommand('insertText', false, char);
+    else if (vk === 8) document.execCommand('delete');
+    else if (vk === 46) document.execCommand('forwardDelete');
+    else if (vk === 27) field.closest('dialog').close();
+    else if (vk === 9 || vk === 13 && field.matches('input')) {
+        const all = [...field.closest('dialog').querySelectorAll('input,textarea')];
+        all[(all.indexOf(field) + 1) % all.length].focus();
+    } else if (vk === 13) document.execCommand('insertLineBreak');
+    else if (moves[vk]) getSelection().modify(mask & 1 ? 'extend' : 'move', ...moves[vk]);
+}
 
 const win = byId('win');
 let held = null, armed = false;
@@ -4771,7 +4832,7 @@ win.onpointerup = e => {
     if (held?.id !== e.pointerId) return;
     // First tap arms a chord. Tap again to send Win alone, without a timer.
     const tap = !held.used && !kb._popup && !kb._swiping;
-    if (tap && armed) Phone.press(91, 0);
+    if (tap && armed) keyOut(91, 0);
     armed = tap && !armed;
     held = null;
     highlight();
@@ -4795,29 +4856,29 @@ function keyStroke(key, mods) {
     if (held) held.used = true;
     armed = false;
     highlight();
-    if (vk) Phone.press(vk, mask);
-    else Phone.text(shifted ? key.toUpperCase() : key);
+    if (vk) keyOut(vk, mask);
+    else textOut(shifted ? key.toUpperCase() : key);
 }
 
 // Literal commits also carry OMTA's scrub gestures and long-press shortcuts.
 function send(seq) {
     if (/^(?:\x1b\[[CD]){2,}$/.test(seq)) {
-        for (let i = 2; i < seq.length; i += 3) Phone.press(seq[i] === 'C' ? 39 : 37, 0);
+        for (let i = 2; i < seq.length; i += 3) keyOut(seq[i] === 'C' ? 39 : 37, 0);
         return;
     }
     const arrows = { A:38, B:40, C:39, D:37, H:36, F:35, Z:9 };
     const move = /^\x1b\[(?:1;(\d))?([ABCDHFZ])$/.exec(seq);
     if (move) {
         const m = (Number(move[1]) || 1) - 1;
-        Phone.press(arrows[move[2]], move[2] === 'Z' ? 1 : (m & 1) | (m & 2) << 1 | (m & 4) >> 1);
+        keyOut(arrows[move[2]], move[2] === 'Z' ? 1 : (m & 1) | (m & 2) << 1 | (m & 4) >> 1);
     } else if (/^\x1b.$/.test(seq)) {
         keyStroke(seq[1], {alt:true});
-    } else if (seq === '\x7f') Phone.press(8, 0);
-    else if (seq === '\x1b') Phone.press(27, 0);
-    else if (seq === '\t') Phone.press(9, 0);
-    else if (seq === '\r') Phone.press(13, 0);
-    else if (/^[\x01-\x1a]$/.test(seq)) Phone.press(64 + seq.charCodeAt(0), 2);
-    else if (seq) Phone.text(seq);
+    } else if (seq === '\x7f') keyOut(8, 0);
+    else if (seq === '\x1b') keyOut(27, 0);
+    else if (seq === '\t') keyOut(9, 0);
+    else if (seq === '\r') keyOut(13, 0);
+    else if (/^[\x01-\x1a]$/.test(seq)) keyOut(64 + seq.charCodeAt(0), 2);
+    else if (seq) textOut(seq);
 }
 
 const dock = byId('dock');
@@ -4858,6 +4919,27 @@ function fade() {
 }
 fadeLevel.oninput = fade;
 fadeLevel.onchange = () => localStorage.setItem(setting('fade'), fadeLevel.value);
+// Space between keys: from the usual 2px up to a fifth of a letter's width, so that keys stay large enough to hit.
+const gapLevel = byId('gapLevel'), GAP = { min: 2, max: 12 };
+byId('gapTitle').textContent = zh ? '按键间距' : 'Space between keys';
+byId('gapReset').setAttribute('aria-label', i18n.t('reset_to_default'));
+byId('gapHelp').textContent = zh ? '如果经常误按相邻的字母，请调大此值。' : 'Increase this if you often hit a neighbouring letter by mistake.';
+function applyGap(wanted) {
+    const most = clamp(Math.floor(dock.clientWidth / 10 / 5), 4, GAP.max);  // ten letters in a row
+    const gap = clamp(Math.round(wanted) || GAP.min, GAP.min, most);
+    gapLevel.max = most;
+    gapLevel.value = gap;
+    byId('gapValue').textContent = gap + ' px';
+    dock.classList.toggle('spaced', gap > GAP.min);
+    dock.style.setProperty('--key-gap', gap - GAP.min + 'px');
+}
+const savedGap = () => Number(localStorage.getItem(setting('gap')) ?? GAP.min);
+gapLevel.oninput = () => applyGap(gapLevel.valueAsNumber);
+gapLevel.onchange = () => localStorage.setItem(setting('gap'), gapLevel.value);
+byId('gapReset').onclick = () => {
+    localStorage.removeItem(setting('gap'));
+    applyGap(GAP.min);
+};
 function arrange() {
     kb._applyKeyRowsHeight(kb._readKeyRowsHeight());
     const saved = localStorage.getItem(setting('floating'));
@@ -4866,6 +4948,7 @@ function arrange() {
     if (floating) place(Number(localStorage[setting('kbLeft')] ?? innerWidth), Number(localStorage[setting('kbTop')] ?? innerHeight),
         Number(localStorage[setting('kbWidth')] ?? 365));
     else dock.removeAttribute('style');
+    applyGap(savedGap());
     fadeLevel.value = localStorage.getItem(setting('fade')) ?? '0';
     fade();
     report();
@@ -4920,6 +5003,18 @@ const kb = new window.__omtSoftKeyboard.SoftKeyboard({
     jsArg: v => JSON.stringify(String(v ?? '')),
     t: (key, vars) => i18n.t(key, vars), tHtml: (key, vars) => i18n.tHtml(key, vars),
 });
+// Editors go where the keys leave more room.
+const syncEditor = kb.syncLibraryEditorViewport.bind(kb);
+kb.syncLibraryEditorViewport = insets => {
+    const open = syncEditor(insets), editor = kb._libraryEditor;
+    if (open && editor?.open) {
+        const {top, bottom} = dock.getBoundingClientRect();
+        const above = top >= innerHeight - bottom, room = Math.max(top, innerHeight - bottom);
+        editor.style.setProperty('--kb-editor-y', (above ? room / 2 : bottom + room / 2) + 'px');
+        editor.style.setProperty('--kb-editor-height', Math.max(120, room - 16) + 'px');
+    }
+    return open;
+};
 window.refreshClipboard = () => {
     if (kb._libraryTab === 'clipboard') void kb._readClipboardText({explicit:true});
 };
@@ -4931,13 +5026,15 @@ window.resetKeys = () => {
 window.addEventListener('blur', window.resetKeys);
 window.addEventListener('resize', arrange);
 window.refreshKeys = () => {
-    byId('castSafeLeft').checked = Phone.castSafeLeft();
     arrange();
 };
 // A resize is the result of dragging. Restoring saved geometry here would undo the drag.
 new ResizeObserver(([entry]) => {
     const unit = entry.contentRect.width / 100;
-    if (unit > 0) dock.style.setProperty('--dock-unit', unit + 'px');
+    if (unit > 0) {
+        dock.style.setProperty('--dock-unit', unit + 'px');
+        applyGap(savedGap());
+    }
     report();
 }).observe(dock);
 new MutationObserver(report).observe(dock, {attributes:true, subtree:true, childList:true});

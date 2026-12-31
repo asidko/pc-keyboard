@@ -2,3 +2,4 @@ pocketnt/
 out/
 *.apk
 *.keystore
+*.idsig

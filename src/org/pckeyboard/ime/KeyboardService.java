@@ -1,0 +1,355 @@
+// PC Keyboard. GPL v3, see LICENSE. The object Phone follows SoftKeys.java of PocketNT.
+package org.pckeyboard.ime;
+
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.RectF;
+import android.graphics.Region;
+import android.inputmethodservice.InputMethodService;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.ContextThemeWrapper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.JsResult;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * Shows the page as a keyboard. Its view is as large as the screen and transparent, as in PocketNT; Android learns
+ * from the page where the keys are, and gives every other touch to the app below. What is typed is never stored or logged.
+ */
+public final class KeyboardService extends InputMethodService {
+    static final String SOURCE = "https://github.com/everettjf/PocketNT";
+    private static final String THEME = "keyboard theme";
+    private static final int LONGEST = 100000;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ClipboardManager.OnPrimaryClipChangedListener changed = () -> run("window.refreshClipboard?.()");
+    private final RectF keys = new RectF();  // in parts of the view's size
+    private float docked;                    // height of the docked keys, also as a part; 0 if they float
+    private volatile boolean secret;
+    private SharedPreferences prefs;
+    private ClipboardManager clipboard;
+    private FrameLayout root;
+    private WebView web;
+    private AlertDialog dialog;
+
+    @Override public void onCreate() {
+        super.onCreate();
+        prefs = getSharedPreferences("app", Context.MODE_PRIVATE);
+        clipboard = getSystemService(ClipboardManager.class);
+    }
+
+    @Override public View onCreateInputView() {
+        // Android asks again after each change of the configuration. The page can stay, it arranges itself.
+        if (root == null) root = new FrameLayout(this) {
+            @Override protected void onMeasure(int width, int height) {
+                int all = MeasureSpec.getMode(height) == MeasureSpec.UNSPECIFIED
+                    ? getResources().getDisplayMetrics().heightPixels : MeasureSpec.getSize(height);
+                super.onMeasure(width, MeasureSpec.makeMeasureSpec(all, MeasureSpec.EXACTLY));
+            }
+        };
+        else if (root.getParent() != null) ((ViewGroup) root.getParent()).removeView(root);
+        if (web == null) load();
+        return root;
+    }
+
+    private void load() {
+        String page;
+        try (InputStream in = getResources().openRawResource(R.raw.omta)) {
+            page = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException error) {
+            throw new IllegalStateException(error);
+        }
+        web = new WebView(this);
+        WebSettings settings = web.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setDomStorageEnabled(true);
+        settings.setJavaScriptEnabled(true);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                show(builder().setMessage(message).setPositiveButton(R.string.yes, (d, w) -> result.confirm())
+                    .setNegativeButton(R.string.no, null).setOnDismissListener(d -> result.cancel()));
+                return true;
+            }
+        });
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return true;
+            }
+
+            @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view == web) {
+                    dispose();
+                    if (isInputViewShown()) load();
+                }
+                return true;
+            }
+        });
+        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.addJavascriptInterface(new Phone(), "Phone");
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        web.loadDataWithBaseURL("https://keyboard.invalid/", page, "text/html", "UTF-8", null);
+    }
+
+    private void dispose() {
+        if (web == null) return;
+        root.removeView(web);
+        web.destroy();
+        web = null;
+        keys.setEmpty();
+        docked = 0;
+    }
+
+    @Override public void onDestroy() {
+        clipboard.removePrimaryClipChangedListener(changed);
+        if (dialog != null) dialog.dismiss();
+        dispose();
+        super.onDestroy();
+    }
+
+    // In landscape Android would otherwise cover the app with a text field of its own.
+    @Override public boolean onEvaluateFullscreenMode() {
+        return false;
+    }
+
+    @Override public void onStartInputView(EditorInfo info, boolean restarting) {
+        super.onStartInputView(info, restarting);
+        secret = isPassword(info.inputType);
+    }
+
+    @Override public void onWindowShown() {
+        super.onWindowShown();
+        if (web == null && root != null) load();
+        clipboard.removePrimaryClipChangedListener(changed);
+        clipboard.addPrimaryClipChangedListener(changed);
+        run("window.refreshKeyboardTheme?.();window.refreshKeys?.()");
+        strip();
+    }
+
+    @Override public void onWindowHidden() {
+        clipboard.removePrimaryClipChangedListener(changed);
+        if (dialog != null) dialog.dismiss();
+        run("window.resetKeys?.()");
+        super.onWindowHidden();
+    }
+
+    @Override public void onConfigurationChanged(Configuration now) {
+        super.onConfigurationChanged(now);
+        run("window.refreshKeyboardTheme?.()");
+        strip();
+    }
+
+    private void run(String script) {
+        if (web != null) web.evaluateJavascript(script, null);
+    }
+
+    private static boolean isPassword(int type) {
+        int kind = type & InputType.TYPE_MASK_CLASS, variation = type & InputType.TYPE_MASK_VARIATION;
+        return kind == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            || kind == InputType.TYPE_CLASS_TEXT && (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD
+                || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+                || variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+    }
+
+    // 0 follows Android, 1 is light, 2 is dark.
+    private boolean light() {
+        int mode = prefs.getInt(THEME, 0);
+        if (mode != 0) return mode == 1;
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** The place of Android's gestures below docked keys gets their colour. */
+    private void strip() {
+        Window window = getWindow().getWindow();
+        boolean light = light();
+        window.setNavigationBarContrastEnforced(false);
+        window.setNavigationBarColor(docked == 0 ? Color.TRANSPARENT : light ? 0xFFE3EAF1 : 0xFF0A0D12);
+        int flag = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        if (window.getInsetsController() != null)
+            window.getInsetsController().setSystemBarsAppearance(light && docked != 0 ? flag : 0, flag);
+    }
+
+    @Override public void onComputeInsets(Insets out) {
+        super.onComputeInsets(out);
+        if (root == null || web == null) return;
+        int[] at = new int[2];
+        web.getLocationInWindow(at);
+        int width = web.getWidth(), height = web.getHeight();
+        // Floating keys lie over the app; docked ones move it up.
+        int top = docked > 0 ? at[1] + Math.round((1 - docked) * height) : getWindow().getWindow().getDecorView().getHeight();
+        out.contentTopInsets = out.visibleTopInsets = top;
+        out.touchableInsets = Insets.TOUCHABLE_INSETS_REGION;
+        out.touchableRegion.set(at[0] + (int) (keys.left * width), at[1] + (int) (keys.top * height),
+            at[0] + (int) Math.ceil(keys.right * width), at[1] + (int) Math.ceil(keys.bottom * height));
+    }
+
+    // ---- Keys ----
+
+    private void press(int vk, int mask) {
+        InputConnection to = getCurrentInputConnection();
+        EditorInfo field = getCurrentInputEditorInfo();
+        if (to == null || field == null) return;
+        boolean plain = field.inputType != InputType.TYPE_NULL;
+        char c = Keys.character(vk, (mask & Keys.SHIFT) != 0);
+        if (c != 0 && (mask & ~Keys.SHIFT) == 0) {
+            to.commitText(String.valueOf(c), 1);
+            return;
+        }
+        if (vk == 13 && mask == 0 && plain) {
+            // Send, search and the like where the field asks for it, otherwise a new line.
+            if (!sendDefaultEditorAction(true)) {
+                if ((field.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) to.commitText("\n", 1);
+                else Keys.stroke(to, Keys.android(vk), 0);
+            }
+            return;
+        }
+        // At the end of the text Android would move on to another field and the keyboard would go. Web pages handle arrows themselves.
+        if (plain && mask == 0 && (vk == 37 || vk == 39) && !isWeb(field.inputType) && atEnd(to, vk == 37)) return;
+        int code = Keys.android(vk);
+        if (code != 0) Keys.stroke(to, code, mask);
+    }
+
+    private static boolean isWeb(int type) {
+        int variation = type & InputType.TYPE_MASK_VARIATION;
+        return variation == InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT || variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+            || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
+    }
+
+    private static boolean atEnd(InputConnection to, boolean left) {
+        CharSequence selected = to.getSelectedText(0);
+        if (selected != null && selected.length() > 0) return false;
+        CharSequence rest = left ? to.getTextBeforeCursor(1, 0) : to.getTextAfterCursor(1, 0);
+        return rest != null && rest.length() == 0;
+    }
+
+    private void write(String text) {
+        InputConnection to = getCurrentInputConnection();
+        if (to != null) to.commitText(text, 1);
+    }
+
+    // ---- Dialogs. They belong to the keyboard's window, a service has no other. ----
+
+    private AlertDialog.Builder builder() {
+        return new AlertDialog.Builder(new ContextThemeWrapper(this, light()
+            ? android.R.style.Theme_DeviceDefault_Light_Dialog_Alert : android.R.style.Theme_DeviceDefault_Dialog_Alert));
+    }
+
+    private void show(AlertDialog.Builder what) {
+        if (dialog != null) dialog.dismiss();
+        dialog = what.create();
+        Window window = dialog.getWindow();
+        WindowManager.LayoutParams at = window.getAttributes();
+        at.token = getWindow().getWindow().getAttributes().token;
+        at.type = WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG;
+        window.setAttributes(at);
+        window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+        dialog.show();
+    }
+
+    /** What the page calls, on a thread of the WebView. */
+    private final class Phone {
+        private void active(Runnable action) {
+            main.post(() -> {
+                if (web != null && isInputViewShown()) action.run();
+            });
+        }
+
+        @JavascriptInterface public boolean embedded() { return false; }
+        /** Is this a password? */
+        @JavascriptInterface public boolean secret() { return secret; }
+        /** What a key writes, for the editors in the page. */
+        @JavascriptInterface public String character(int vk, boolean shift) {
+            char c = Keys.character(vk, shift);
+            return c == 0 ? "" : String.valueOf(c);
+        }
+
+        @JavascriptInterface public void bounds(float dock, boolean landscape, float l, float t, float r, float b) {
+            main.post(() -> {
+                if (web == null || landscape != (web.getWidth() > web.getHeight())) return;
+                float now = dock > 0 && dock <= 1 ? dock : 0;
+                if (now == docked && keys.left == l && keys.top == t && keys.right == r && keys.bottom == b) return;
+                boolean other = (now == 0) != (docked == 0);
+                docked = now;
+                keys.set(l, t, r, b);
+                if (other) strip();
+                root.requestLayout();  // Android asks for the insets again
+            });
+        }
+
+        @JavascriptInterface public void press(int vk, int mask) {
+            if (vk < 1 || vk > 254 || mask < 0 || mask > 15) return;
+            active(() -> KeyboardService.this.press(vk, mask));
+        }
+
+        @JavascriptInterface public void text(String text) {
+            if (text != null && !text.isEmpty() && text.length() <= LONGEST) active(() -> write(text));
+        }
+
+        // Straight into the field: Android's clipboard stays as it is, and it works in apps without Ctrl+V, too.
+        @JavascriptInterface public void paste(String text) { text(text); }
+
+        @JavascriptInterface public String readClipboard() {
+            ClipData data = clipboard.getPrimaryClip();
+            if (data == null || data.getItemCount() == 0) return "";
+            CharSequence text = data.getItemAt(0).getText();
+            return text == null || text.length() > LONGEST ? "" : text.toString();
+        }
+
+        @JavascriptInterface public void hide() { active(() -> requestHideSelf(0)); }
+
+        @JavascriptInterface public void ime() {
+            active(() -> {
+                if (!switchToPreviousInputMethod() && !switchToNextInputMethod(false))
+                    getSystemService(InputMethodManager.class).showInputMethodPicker();
+            });
+        }
+
+        @JavascriptInterface public int keyboardTheme() { return prefs.getInt(THEME, 0); }
+        @JavascriptInterface public boolean lightKeyboard() { return light(); }
+        @JavascriptInterface public void setKeyboardTheme(int mode) {
+            if (mode < 0 || mode > 2) return;
+            active(() -> {
+                prefs.edit().putInt(THEME, mode).apply();
+                run("window.refreshKeyboardTheme?.()");
+                strip();
+            });
+        }
+
+        @JavascriptInterface public void about() {
+            active(() -> show(builder().setTitle(R.string.app_name)
+                .setMessage(getString(R.string.credit) + "\n\n" + getString(R.string.help) + "\n\n" + getString(R.string.private_note))
+                .setPositiveButton(R.string.source, (d, w) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
+                .setNegativeButton(R.string.close, null)));
+        }
+    }
+}

@@ -1,0 +1,30 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Builds PC-Keyboard.apk in Termux, without Gradle: needs aapt2, javac, d8, zipalign, apksigner and an android.jar.
+#   build.sh          the app
+#   build.sh debug    the same, but adb can look into the page (for the tests; do not keep it installed)
+#   build.sh test     PC-Keyboard-Test.apk, fields that show which keys arrive
+set -euo pipefail
+cd "$(dirname "$0")"
+JAR=${ANDROID_JAR:-~/PocketNT-build/sdk/android-37.2/android.jar}
+KIND=${1:-app} S=. N=PC-Keyboard.apk LINK=()
+case $KIND in
+    app) ;;
+    debug) N=PC-Keyboard-debug.apk LINK=(--debug-mode) ;;
+    test) S=test N=PC-Keyboard-Test.apk ;;
+    *) echo "build.sh [debug|test]" >&2; exit 1 ;;
+esac
+O=out/$KIND
+rm -rf "$O"; mkdir -p "$O"/{classes,dex,gen}
+RES=()
+if [ -d $S/res ]; then aapt2 compile --dir $S/res -o "$O/res.zip"; RES=("$O/res.zip"); fi
+aapt2 link -o "$O/base.apk" -I "$JAR" --manifest $S/AndroidManifest.xml --java "$O/gen" "${LINK[@]}" "${RES[@]}"
+javac --release 17 -Xlint:-options -nowarn -classpath "$JAR" -d "$O/classes" $(find $S/src "$O/gen" -name '*.java')
+d8 --release --min-api 30 --lib "$JAR" --output "$O/dex" $(find "$O/classes" -name '*.class')
+(cd "$O/dex" && zip -q -X ../base.apk classes.dex)
+zipalign -f -p 4 "$O/base.apk" "$O/aligned.apk"
+K=pckeyboard.keystore
+# The key stays here, outside git. Without it Android does not accept an update of the installed app.
+[ -f $K ] || keytool -genkeypair -keystore $K -storepass pckeyboard -alias pckeyboard -keyalg RSA -keysize 3072 -validity 20000 \
+    -dname "CN=PC Keyboard" 2>/dev/null
+apksigner sign --ks $K --ks-pass pass:pckeyboard --out "$N" "$O/aligned.apk"
+apksigner verify "$N" && ls -l "$N"
