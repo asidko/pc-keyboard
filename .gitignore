@@ -3,3 +3,4 @@ out/
 *.apk
 *.keystore
 *.idsig
+__pycache__/

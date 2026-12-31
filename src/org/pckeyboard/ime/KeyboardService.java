@@ -44,8 +44,12 @@ import java.nio.charset.StandardCharsets;
  */
 public final class KeyboardService extends InputMethodService {
     static final String SOURCE = "https://github.com/everettjf/PocketNT";
-    private static final String THEME = "keyboard theme";
+    /** The settings, all of them strings, under the names that the page gives them. */
+    static final String SETTINGS = "settings";
+    static final String THEME = "theme";
     private static final int LONGEST = 100000;
+
+    private static KeyboardService running;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ClipboardManager.OnPrimaryClipChangedListener changed = () -> run("window.refreshClipboard?.()");
@@ -60,8 +64,16 @@ public final class KeyboardService extends InputMethodService {
 
     @Override public void onCreate() {
         super.onCreate();
-        prefs = getSharedPreferences("app", Context.MODE_PRIVATE);
+        prefs = getSharedPreferences(SETTINGS, Context.MODE_PRIVATE);
+        running = this;
         clipboard = getSystemService(ClipboardManager.class);
+    }
+
+    /** The settings pages have changed something. On the main thread. */
+    static void settingsChanged() {
+        if (running == null) return;
+        running.run("window.reloadSettings?.()");
+        if (running.web != null) running.strip();
     }
 
     @Override public View onCreateInputView() {
@@ -130,6 +142,7 @@ public final class KeyboardService extends InputMethodService {
     }
 
     @Override public void onDestroy() {
+        running = null;
         clipboard.removePrimaryClipChangedListener(changed);
         if (dialog != null) dialog.dismiss();
         dispose();
@@ -181,8 +194,13 @@ public final class KeyboardService extends InputMethodService {
     }
 
     // 0 follows Android, 1 is light, 2 is dark.
+    private int theme() {
+        String mode = prefs.getString(THEME, "0");
+        return mode.equals("1") ? 1 : mode.equals("2") ? 2 : 0;
+    }
+
     private boolean light() {
-        int mode = prefs.getInt(THEME, 0);
+        int mode = theme();
         if (mode != 0) return mode == 1;
         return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES;
     }
@@ -283,6 +301,12 @@ public final class KeyboardService extends InputMethodService {
             });
         }
 
+        @JavascriptInterface public String load(String key) { return prefs.getString(key, null); }
+        @JavascriptInterface public void save(String key, String value) { prefs.edit().putString(key, value).apply(); }
+        @JavascriptInterface public void settings() {
+            active(() -> startActivity(new Intent(KeyboardService.this, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+        }
+
         @JavascriptInterface public boolean embedded() { return false; }
         /** Is this a password? */
         @JavascriptInterface public boolean secret() { return secret; }
@@ -333,12 +357,12 @@ public final class KeyboardService extends InputMethodService {
             });
         }
 
-        @JavascriptInterface public int keyboardTheme() { return prefs.getInt(THEME, 0); }
+        @JavascriptInterface public int keyboardTheme() { return theme(); }
         @JavascriptInterface public boolean lightKeyboard() { return light(); }
         @JavascriptInterface public void setKeyboardTheme(int mode) {
             if (mode < 0 || mode > 2) return;
             active(() -> {
-                prefs.edit().putInt(THEME, mode).apply();
+                prefs.edit().putString(THEME, String.valueOf(mode)).apply();
                 run("window.refreshKeyboardTheme?.()");
                 strip();
             });

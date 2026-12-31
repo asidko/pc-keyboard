@@ -1,15 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PC Keyboard</string>
-    <string name="subtype">English (US)</string>
+    <string name="subtype">English, Русский, Українська</string>
     <string name="credit">Based on the Oh My Term keyboard, from PocketNT.\nFree software under the GNU GPL, version 3, without any warranty.</string>
-    <string name="help">Ctrl, Alt, Shift and Win wait for the next key. Tap Shift twice to lock capitals. Hold Ctrl, Alt, Tab or Win for a grid of shortcuts: slide towards one, or far away to cancel. Hold Symbols for numbers.</string>
+    <string name="help">Ctrl, Alt, Shift and Win wait for the next key. Tap Shift twice to lock capitals. Hold Ctrl, Alt, Tab or Win for a grid of shortcuts: slide towards one, or far away to cancel. Hold Symbols for numbers. Tap the globe for the next language, hold it for another keyboard.</string>
     <string name="private_note">Nothing you type is stored or sent. This app has no access to the network.</string>
-    <string name="enable">1. Switch it on in Android\'s settings</string>
-    <string name="choose">2. Choose it as the keyboard</string>
-    <string name="try_it">3. Try it here</string>
     <string name="source">PocketNT</string>
     <string name="close">Close</string>
     <string name="yes">OK</string>
     <string name="no">Cancel</string>
+
+    <string name="settings">Settings</string>
+    <string name="try_it">Tap here to try the keyboard</string>
+    <string name="setup">Set up</string>
+    <string name="enable">Switch on PC Keyboard</string>
+    <string name="enable_more">Opens Android\'s list of keyboards</string>
+    <string name="choose">Use PC Keyboard</string>
+    <string name="choose_more">Choose it as the current keyboard</string>
+
+    <string name="languages">Languages</string>
+    <string name="languages_help">Tap the globe key for the next language, hold it for another keyboard. With one language a tap changes the keyboard.</string>
+    <string name="languages_one">At least one language stays on</string>
+
+    <string name="preferences">Preferences</string>
+    <string name="preferences_more">Layout, spacing, size, key press</string>
+    <string name="layout">Layout</string>
+    <string name="controls">PC keys</string>
+    <string name="controls_block">Key block</string>
+    <string name="controls_line">One line that scrolls</string>
+    <string name="gap">Space between keys</string>
+    <string name="gap_help">Increase this if you often hit a neighbouring letter by mistake. Narrow keyboards use less, so that the keys stay large enough.</string>
+    <string name="rows_portrait">Keyboard height, portrait</string>
+    <string name="rows_landscape">Keyboard height, landscape</string>
+    <string name="float_portrait">Floating in portrait</string>
+    <string name="float_landscape">Floating in landscape</string>
+    <string name="key_press">Key press</string>
+    <string name="haptic">Vibration on long press and swipe</string>
+    <string name="flick">Show the character of a swipe</string>
+    <string name="delay">Key long-press delay</string>
+
+    <string name="theme">Theme</string>
+    <string name="theme_system">Same as system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="gestures">Gestures</string>
+    <string name="gestures_more">Move the cursor and type symbols by swiping</string>
+    <string name="scrub">Cursor speed</string>
+    <string name="slop">Distance before a swipe starts</string>
+    <string name="gesture_up">Swipe up on a letter</string>
+    <string name="gesture_up_more">Types the small character above it</string>
+    <string name="gesture_down">Swipe down on a letter</string>
+    <string name="gesture_down_more">Types the capital</string>
+    <string name="gesture_side">Swipe left or right</string>
+    <string name="gesture_side_more">Moves the cursor</string>
+    <string name="gesture_hold">Hold a letter</string>
+    <string name="gesture_hold_more">Shows its other characters</string>
+
+    <string name="privacy">Privacy</string>
+    <string name="about">About</string>
+    <string name="about_more">Version, licence, where it comes from</string>
+    <string name="version">Version</string>
+    <string name="how">How it works</string>
+    <string name="based_on">Based on</string>
 </resources>

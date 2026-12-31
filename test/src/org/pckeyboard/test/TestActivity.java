@@ -18,6 +18,8 @@ public final class TestActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // The test must not change the tablet's own setting of the rotation.
+        if (getIntent().hasExtra("turn")) setRequestedOrientation(getIntent().getIntExtra("turn", -1));
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(30, 30, 30, 30);
