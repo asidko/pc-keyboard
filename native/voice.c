@@ -40,8 +40,6 @@ static jbyteArray bytes(JNIEnv *env, const char *text) {
     return out;
 }
 
-NATIVE(jint, version)(JNIEnv *env, jclass c) { return (jint) tinyasr_version(); }
-
 // On the thread that makes all the other calls, too.
 NATIVE(jlong, load)(JNIEnv *env, jclass c, jstring model, jstring vad) {
     char err[512] = "";

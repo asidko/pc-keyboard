@@ -5,7 +5,7 @@
 <!-- Taken from PocketNT (https://github.com/everettjf/PocketNT, revision fab43f1c, GPL v3) and changed for PC Keyboard on 2026-12-31:
      no settings that only PocketNT has; settings for the space between keys, for the keys of a PC in one line and for the
      languages; layouts for Russian and Ukrainian; settings are kept by the app, which has pages for them, too; the editors of
-     clips and snippets take the keys of this keyboard; the symbols used last stay in memory and are never stored;
+     clips and snippets take the keys of this keyboard; the page's own layer of symbols is gone;
      terminal codes in shortcuts and snippets become key presses; Sym shows two pages
      of symbols in the places that Gboard has made usual, and the lowest row and the row of numbers follow it, too.
      On 2027-01-01: Russian and Ukrainian share the globe key; a key for voice typing; the app keeps the clipboard's history. -->
@@ -246,13 +246,7 @@ svg[stroke="currentColor"] {
             display: grid;
             grid-template-columns: 15% repeat(7, minmax(0, 1fr)) minmax(0, 1.5fr);
         }
-        #softKeyboard .kb-aligned-row .kb-space { grid-column: span 3; }
-        #softKeyboard .kb-key.kb-undock { display: none; }
-        @media (orientation: landscape) {
-            /* Take one column from Space so the keys after it stay put. */
-            #dock:not(.floating-keyboard) #softKeyboard .kb-aligned-row .kb-space { grid-column: span 2; }
-            #dock:not(.floating-keyboard) #softKeyboard .kb-undock { display: flex; }
-        }
+        #softKeyboard .kb-aligned-row .kb-space { grid-column: span 4; }
         #softKeyboard .kb-key {
             flex: 1;
             min-width: 0;
@@ -278,7 +272,7 @@ svg[stroke="currentColor"] {
         #softKeyboard .kb-key.kb-wide-1_5 { flex: 1.5; }
         #softKeyboard .kb-key.kb-wide-2 { flex: 2; }
         #softKeyboard .kb-key.kb-space { flex: 4; }
-        #softKeyboard .kb-key:is(.kb-shift, .kb-symbol-toggle, .kb-symbol-backspace) { flex: 0 0 15%; box-sizing: border-box; }
+        #softKeyboard .kb-key:is(.kb-shift, .kb-symbol-toggle) { flex: 0 0 15%; box-sizing: border-box; }
         #softKeyboard .kb-key.kb-mod { background: var(--omt-surface-hover); }
         #softKeyboard .kb-key.kb-mod.active { background: var(--omt-accent-soft); border-color: var(--omt-accent); color: var(--omt-accent); }
         /* Shift 长按锁定 caps:以填充、底部横线和柔光与 one-shot 强区分;
@@ -363,88 +357,6 @@ svg[stroke="currentColor"] {
 
         #softKeyboard #kbControls .kb-row:last-child { margin-bottom: 2px; }
 
-        /* 符号层 */
-        #softKeyboard .kb-key.sym-multi { font-size: 9px; }
-        .sym-empty { color: var(--omt-subtle); font-size: 11px; text-align: center; display: flex; align-items: center; justify-content: center; flex: 1; }
-        /* 短表的空行和长表的可视区域都跟随字母键高度和 2px 行距。 */
-        #symGrid {
-            --kb-symbol-row-height: var(--kb-expanded-key-height);
-            --kb-symbol-grid-height: calc(var(--kb-symbol-rows, 3) * (var(--kb-symbol-row-height) + 2px));
-            display: flow-root;
-            height: var(--kb-symbol-grid-height);
-        }
-        #symGrid .kb-row.kb-letters { min-height: var(--kb-symbol-row-height); }
-        #softKeyboard .kb-symbol-scroll {
-            overflow-y: auto;
-            overscroll-behavior-y: contain;
-            touch-action: pan-y;
-            scrollbar-width: thin;
-            scrollbar-color: var(--omt-border) transparent;
-        }
-        #softKeyboard :is(.kb-symbol-scroll, .kb-symbol-recent) .kb-row {
-            display: grid;
-            grid-template-columns: repeat(10, minmax(0, 1fr));
-        }
-        #softKeyboard .kb-symbol-scroll .kb-row {
-            grid-auto-columns: minmax(0, 1fr);
-            grid-auto-flow: column;
-        }
-        #softKeyboard .kb-symbol-scroll .kb-key { touch-action: pan-y; }
-        #softKeyboard .kb-symbol-recent .sym-recent-wide { grid-column: span 2; }
-        #softKeyboard .kb-symbol-recent .sym-empty { grid-column: 1 / -1; }
-        #softKeyboard #symTabRow {
-            container-type: inline-size;
-            height: var(--kb-expanded-key-height);
-        }
-        #softKeyboard .kb-symbol-tabs {
-            display: flex;
-            flex: 1;
-            min-width: 0;
-            height: 100%;
-            gap: 2px;
-            overflow: auto hidden;
-            overscroll-behavior-x: contain;
-            scrollbar-width: none;
-            touch-action: pan-x;
-        }
-        #softKeyboard .kb-symbol-tabs::-webkit-scrollbar { display: none; }
-        #softKeyboard .sym-tab {
-            position: relative;
-            box-sizing: border-box;
-            flex: 0 0 auto;
-            min-width: 42px;
-            /* 窄屏可缩到首排普通字母键的宽度：10 键、9 个 2px 间距。 */
-            min-width: min(42px, calc((100cqw - 18px) / 10));
-            /* 与 QWERTY 底行同高，切换层时保持软键盘总高度不变。 */
-            height: var(--kb-expanded-key-height);
-            border: 1px solid var(--omt-border);
-            border-radius: 6px;
-            background: var(--omt-surface);
-            color: var(--omt-muted);
-            font-size: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 4px;
-            white-space: nowrap;
-            cursor: pointer;
-            font-family: inherit;
-            touch-action: pan-x;
-            -webkit-tap-highlight-color: transparent;
-        }
-        #softKeyboard .sym-width {
-            position: absolute;
-            inset-inline-end: 3px;
-            inset-block-end: 2px;
-            font-size: 9px;
-            line-height: 1;
-        }
-        #softKeyboard .sym-tab.active { background: var(--omt-accent-soft); border-color: var(--omt-accent); color: var(--omt-accent); font-weight: 600; }
-        #softKeyboard .sym-tab:active, #softKeyboard .sym-tab.active-touch { background: var(--omt-surface-hover); }
-        /* ABC 和退格与同行的标签同高。 */
-        #softKeyboard #symTabRow .kb-key { height: var(--kb-expanded-key-height); }
-        /* 符号层网格的最后一行下面还有 tab 行,保持与其他行一致的间隔 */
-        #symGrid .kb-row:last-child { margin-bottom: 2px; }
 
         /* 长按 popup(字母键):横排候选,左右滑选,默认选中大写 */
         #keyPopup {
@@ -492,23 +404,6 @@ svg[stroke="currentColor"] {
         /* ▲ 展开键二选一的文本格(软键盘/系统键盘):宽度随文案,小字号 */
         #keyPopup .kp-alt { color: var(--omt-accent); }
         #keyPopup .kp-alt.sel { background: var(--omt-accent); color: var(--omt-accent-ink); }
-
-        /* 长按浮层:符号层组合键的上屏序列提示 */
-        #keyHint {
-            display: none;
-            position: fixed;
-            z-index: 320;
-            max-width: 270px;
-            padding: 8px 10px;
-            background: var(--omt-border);
-            border: 1px solid var(--omt-accent);
-            border-radius: 4px;
-            box-shadow: var(--omt-shadow);
-            pointer-events: none;
-        }
-        #keyHint.open { display: block; }
-        #keyHint .kh-title { color: var(--omt-accent); font-size: 12px; font-weight: 600; margin-bottom: 3px; }
-        #keyHint .kh-body { color: var(--omt-text); font-size: 11px; line-height: 1.4; }
 
         /* 上滑/下滑手势的反馈:主题强调色大字符,短暂停留后整体淡出+方向飘出 */
         #flickBadge {
@@ -776,17 +671,11 @@ body.theme-light #softKeyboard { background: var(--omt-surface); border-top-colo
         body.theme-light #softKeyboard .kb-key.kb-letter .kb-alt { color: var(--omt-subtle); }
         body.theme-light .kb-input-settings { border-color: var(--omt-border-soft); color: var(--omt-text); }
         body.theme-light .kb-layout-picker-trigger, body.theme-light .kb-layout-list-link, body.theme-light .kb-list-page { color: var(--omt-text); }
-        body.theme-light #softKeyboard .sym-tab { background: var(--omt-surface); border-color: var(--omt-border); color: var(--omt-muted); }
-        body.theme-light #softKeyboard .sym-tab.active { background: var(--omt-accent-soft); border-color: var(--omt-accent); color: var(--omt-accent); }
-        body.theme-light .sym-empty { color: var(--omt-subtle); }
         body.theme-light #keyPopup .kp-item { background: var(--omt-surface-raised); color: var(--omt-text); box-shadow: var(--omt-shadow); }
         body.theme-light #keyPopupCancel { background: var(--omt-surface); color: var(--omt-muted); border-color: var(--omt-border-soft); }
         body.theme-light #keyPopup .kp-item.sel { background: var(--omt-accent-soft); border-color: var(--omt-accent); color: var(--omt-accent); }
         body.theme-light #keyPopup .kp-alt { color: var(--omt-accent); }
         body.theme-light #keyPopup .kp-alt.sel { background: var(--omt-accent); color: var(--omt-surface); }
-        body.theme-light #keyHint { background: var(--omt-surface-raised); border-color: var(--omt-accent); box-shadow: var(--omt-shadow); }
-        body.theme-light #keyHint .kh-title { color: var(--omt-accent); }
-        body.theme-light #keyHint .kh-body { color: var(--omt-text); }
         body.theme-light #flickBadge { color: var(--omt-accent); text-shadow: 0 1px 3px var(--omt-header-shadow); }
         body.theme-light #kbSettingsPanel .st-help-title { color: var(--omt-accent); }
         body.theme-light #kbSettingsPanel .st-help-line { color: var(--omt-muted); }
@@ -883,16 +772,6 @@ body.theme-light :is(.files-panel, .split-sessions-window, .floating-keyboard) {
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body { margin:0; overflow:hidden; color:var(--omt-text); font:14px sans-serif; background:transparent; }
 #dock:not(.floating-keyboard) { position:absolute; inset:auto 0 0; }
-.external #dock #softKeyboard {
-    /* Share the space below the toolbar without changing the height of the dock. */
-    --rows-height: calc(100dvh - 16px);
-    --soft-key-height: clamp(28px, calc(var(--rows-height) / 8), 44px);
-}
-.external #dock #softKeyboard .kb-undock, .external #dock #softKeyboard .kb-hide, .external .kb-height-settings { display:none; }
-.external #dock #softKeyboard .kb-bottom {
-    grid-template-columns: 17.64fr 12.64fr 12.64fr 26.8fr 12.64fr 17.64fr;
-}
-.external #dock #softKeyboard .kb-aligned-row .kb-space { grid-column:auto; }
 #dock:not(.floating-keyboard) > :not(#softKeyboard,#voiceDrop) { display:none; }
 #softKeyboard { display:block !important; }
 #win { touch-action:none; }
@@ -963,7 +842,6 @@ body.theme-light {
 #softKeyboard .kb-numpad .kb-special { font-size:clamp(9px,min(3.85 * var(--key-unit),.34 * var(--kb-expanded-key-height)),16px); }
 #softKeyboard .kb-letters .kb-icon svg { width:1.25em; height:1.25em; }
 #softKeyboard .kb-numpad .kb-number { font-size:var(--letter-size); font-weight:500; }
-#softKeyboard .kb-symbol-scroll .kb-key:not(.sym-multi) { font-size:var(--letter-size); font-weight:500; }
 /* The letter that shares a key with another one, and the other language of the group: hold the key for it. */
 #dock #softKeyboard .kb-language[data-hold]::after { right:6%; font-size:max(8px,calc(.45 * var(--letter-size))); }
 #dock #softKeyboard :is(.kb-letter,.kb-language)[data-hold] { position:relative; }
@@ -977,7 +855,6 @@ body.theme-light {
 #softKeyboard .kb-number-row .kb-alt, #softKeyboard .kb-letter .kb-alt:empty { display:none; }
 #dock.numbers :is(#signLayer,#numPadLayer) { --tall:calc(var(--kb-expanded-key-height) + (var(--number-row) + 2px) / 4); }
 #dock.numbers :is(#signLayer .kb-row,.kb-numpad) { --kb-expanded-key-height:var(--tall); }
-#dock #softKeyboard .kb-bottom .kb-space { grid-column:span 4 !important; }
 #dock #softKeyboard .kb-pad { white-space:pre; line-height:1; }
 /* Symbols: four rows as the letters have, so that the height stays. */
 #dock #softKeyboard #signLayer .kb-key { flex:var(--w,1) 0 0; padding:0; }
@@ -996,7 +873,7 @@ body.theme-light {
 #dock:not(.one-line) #kbLine { display:none !important; }
 /* More space between the keys to type with. It is part of the key, only not painted: a tap or a swipe that starts
    there still counts. --key-gap comes on top of the 2px that are always there. */
-#dock.spaced #softKeyboard :is(.kb-letters,.kb-numpad,#symTabRow) .kb-key {
+#dock.spaced #softKeyboard :is(.kb-letters,.kb-numpad) .kb-key {
     --gap-x:calc(var(--key-gap) / 2);
     --gap-y:min(var(--gap-x),.08 * var(--kb-expanded-key-height));
     border:solid transparent; border-width:var(--gap-y) var(--gap-x);
@@ -1004,8 +881,10 @@ body.theme-light {
     background-clip:padding-box !important;
 }
 /* Voice typing: the key at the very right of the PC keys, and what lies over the others while it listens. */
-#softKeyboard #kbControls { position:relative; padding-right:calc(11.5% + 2px); }
-#dock #softKeyboard #kbControls .kb-mic { position:absolute; right:0; top:0; bottom:0; width:11.5%; height:auto; margin:0; }
+#softKeyboard { --mic:11.5%; }
+#dock.one-line #softKeyboard { --mic:44px; }
+#softKeyboard #kbControls { position:relative; padding-right:calc(var(--mic) + 2px); }
+#dock #softKeyboard #kbControls .kb-mic { position:absolute; right:0; top:0; bottom:0; width:var(--mic); height:auto; margin:0; }
 #softKeyboard .kb-mic { touch-action:none !important; }
 #softKeyboard #kbControls .kb-mic svg { width:calc(1.7 * var(--control-size)); height:calc(1.7 * var(--control-size)); pointer-events:none; }
 #softKeyboard #kbLine { position:relative; }
@@ -1013,12 +892,11 @@ body.theme-light {
 #dock #softKeyboard .kb-mic.listening { background:var(--record) !important; color:white !important; animation:voiceGlow 1.6s ease-in-out infinite; }
 #dock { --record:#e5384d; }
 #voiceBar {
-    position:absolute; z-index:5; left:0; top:0; bottom:0; right:calc(11.5% + 2px); overflow:hidden;
+    position:absolute; z-index:5; left:0; top:0; bottom:0; right:calc(var(--mic) + 2px); overflow:hidden;
     display:flex; align-items:center; gap:10px; padding:0 6px 0 14px; border-radius:10px;
     background:var(--omt-surface); color:var(--omt-text); font:400 15px/1.3 system-ui,sans-serif;
 }
 #voiceBar[hidden] { display:none; }
-#kbLine #voiceBar { right:46px; }
 #voiceDot { flex:none; width:14px; height:14px; border-radius:50%; background:var(--record); animation:voiceBeat 1.2s ease-in-out infinite; }
 #voiceTime { flex:none; min-width:2.4em; font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
 #voiceWave { flex:0 1 110px; min-width:0; height:60%; max-height:34px; }
@@ -1065,14 +943,13 @@ body.theme-light {
         <div id="softKeyboard">
             <div id="kbFull" data-kb-surface="controls">
                 <div id="kbLine" hidden>
-                    <div class="kb-line" id="kbLineKeys"></div>
+                    <div class="kb-line" id="kbLineKeys" data-own-touch></div>
                     <button type="button" class="kb-key kb-icon" data-lp="snippets" data-act="toggle-clipboard-panel" data-i18n-title="kb_clipboard_key" data-i18n-aria-label="kb_clipboard_key" aria-label="Clipboard history (hold for snippets)"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8m-8 4h8"/></svg></button>
                     <button type="button" class="kb-key kb-icon" data-act="toggle-settings-panel" data-i18n-title="softkey_settings">&#x2699;</button>
-                    <button type="button" class="kb-key kb-icon kb-mic" aria-label="Voice typing"></button>
                 </div>
                 <div id="kbControls">
-                    <button type="button" class="kb-key kb-icon kb-mic" aria-label="Voice typing"></button>
-                    <div id="voiceBar" hidden>
+                    <button type="button" class="kb-key kb-icon kb-mic" id="mic" data-own-touch aria-label="Voice typing"></button>
+                    <div id="voiceBar" data-own-touch hidden>
                         <i id="voiceDot"></i><time id="voiceTime">0:00</time><canvas id="voiceWave"></canvas>
                         <div id="voiceText"><span></span></div>
                         <button type="button" id="voiceEnd" tabindex="-1" aria-label="Cancel">&#x2715;</button>
@@ -1110,15 +987,6 @@ body.theme-light {
                 <div id="numPadLayer" style="display:none"></div>
                 <div id="signLayer" style="display:none"></div>
 
-                <!-- 符号层([123]):分组网格 + 底部 tab 行(SYM_TABS 配置驱动) -->
-                <div id="symbolLayer" style="display:none">
-                    <div id="symGrid"></div>
-                    <div class="kb-row" id="symTabRow">
-                        <button class="kb-key kb-symbol-toggle kb-special" data-act="toggle-symbol-layer" data-i18n="sym_abc">ABC</button>
-                        <div class="kb-symbol-tabs" id="symTabs"></div>
-                        <button type="button" class="kb-key kb-symbol-backspace kb-special kb-icon" data-lp="repeat" data-act="soft-key" data-arg-key="Backspace" data-i18n-title="softkey_backspace" data-i18n-aria-label="softkey_backspace" aria-label="Backspace">&#x232B;</button>
-                    </div>
-                </div>
             </div>
 
             <!-- 长按 popup(字母键):横排候选,左右滑选,默认选中大写;
@@ -1127,12 +995,6 @@ body.theme-light {
             <div id="keyPopup">
                 <div id="keyPopupCancel" data-i18n="softkey_popup_cancel">Release to cancel</div>
                 <div id="keyPopupInner"></div>
-            </div>
-
-            <!-- 长按浮层:符号层组合键的上屏序列提示 -->
-            <div id="keyHint">
-                <div class="kh-title"></div>
-                <div class="kh-body"></div>
             </div>
 
             <!-- 上滑/下滑手势的字母反馈(可关闭) -->
@@ -1156,18 +1018,6 @@ body.theme-light {
                             <button data-mode="0"></button>
                         </div>
                     </div>
-                    <label class="st-toggle" hidden>
-                        <input type="checkbox" id="castSafeLeft">
-                        <span id="castSafeLeftLabel"></span>
-                    </label>
-                    <label class="st-toggle" hidden>
-                        <input type="checkbox" id="prefer">
-                        <span id="preferLabel"></span>
-                    </label>
-                    <label class="st-toggle" hidden>
-                        <input type="checkbox" id="autoOpen">
-                        <span id="autoLabel"></span>
-                    </label>
                     <label class="st-toggle" hidden>
                         <input type="checkbox" data-act="set-normal-floating-keyboard">
                         <span data-i18n="kb_floating_mode">Floating mode</span>
@@ -1301,9 +1151,19 @@ body.theme-light {
 <script>
 // In place of localStorage: the app keeps the settings, so that its own pages can show and change them.
 const store = {
-    getItem: key => Phone.load(key) ?? null,
-    setItem: (key, value) => Phone.save(key, String(value)),
-    removeItem: key => Phone.save(key, null),
+    known: new Map(),
+    getItem(key) {
+        if (!this.known.has(key)) this.known.set(key, Phone.load(key) ?? null);
+        return this.known.get(key);
+    },
+    setItem(key, value) {
+        this.known.set(key, String(value));
+        Phone.save(key, String(value));
+    },
+    removeItem(key) {
+        this.known.set(key, null);
+        Phone.save(key, null);
+    },
 };
 </script>
 <script>
@@ -1487,8 +1347,6 @@ const OMT_I18N_DICTIONARIES = {"common": {"settings": {"en": "Settings", "zh": "
   "kb_clipboard_clear_body": {"en": "This clears the saved items in Oh My Term.", "zh": "这会删除 Oh My Term 中保存的剪贴板记录。"},
   "kb_clipboard_edit": {"en": "Edit and paste", "zh": "编辑后粘贴"},
   "kb_clipboard_paste": {"en": "Paste", "zh": "粘贴"},
-  "softkey_hide": {"en": "Hide keyboard", "zh": "隐藏键盘"},
-  "softkey_native_keyboard": {"en": "Android keyboard", "zh": "系统键盘"},
   "softkey_enter": {"en": "Enter", "zh": "回车"},
   "softkey_settings": {"en": "Settings", "zh": "设置"},
   "softkey_kb_native": {"en": "System keyboard", "zh": "系统键盘"},
@@ -1510,29 +1368,8 @@ const OMT_I18N_DICTIONARIES = {"common": {"settings": {"en": "Settings", "zh": "
   "softkey_popup_cancel": {"en": "Release to cancel", "zh": "松手取消发送"},
   "softkey_gesture_shift": {"en": "Shift: tap = one-shot · hold = Caps lock", "zh": "Shift：单击一次性大写 · 长按锁定 Caps"},
   "softkey_gesture_hint": {"en": "Symbol-layer keys: long-press shows the keystrokes", "zh": "符号层按键：长按显示上屏序列"},
-  "softkey_hint_sends": {"en": "sends: ", "zh": "上屏："},
   "kb_floating_mode": {"en": "Floating mode", "zh": "悬浮模式"},
   "kb_dock_keyboard": {"en": "Dock keyboard", "zh": "停靠键盘"},
-  "sym_tab_common": {"en": "Common", "zh": "常用"},
-  "sym_half_width": {"en": "Half", "zh": "半"},
-  "sym_full_width": {"en": "Full", "zh": "全"},
-  "sym_tab_terminal": {"en": "Terminal", "zh": "终端"},
-  "sym_tab_quotes": {"en": "Quotes", "zh": "引号"},
-  "sym_tab_currency": {"en": "Currency", "zh": "货币"},
-  "sym_tab_math": {"en": "Math", "zh": "数学"},
-  "sym_tab_special": {"en": "Special", "zh": "特殊"},
-  "sym_tab_box": {"en": "Box Drawing", "zh": "制表"},
-  "sym_tab_directions": {"en": "Arrows", "zh": "方向"},
-  "sym_tab_numbers": {"en": "Numbering", "zh": "序号"},
-  "sym_tab_hiragana": {"en": "Hiragana", "zh": "平假名"},
-  "sym_tab_katakana": {"en": "Katakana", "zh": "片假名"},
-  "sym_tab_greek": {"en": "Greek", "zh": "希腊"},
-  "sym_tab_script": {"en": "Script", "zh": "脚本"},
-  "sym_tab_vim": {"en": "vim", "zh": "vim"},
-  "sym_tab_url": {"en": "URL", "zh": "URL"},
-  "sym_tab_recent": {"en": "Recent", "zh": "最近"},
-  "sym_abc": {"en": "ABC", "zh": "ABC"},
-  "sym_recent_empty": {"en": "No history yet — keys you tap will be listed here by recency", "zh": "暂无记录 — 点击符号层的按键后会按最近使用排列在这里"},
   "vim_hl_off": {"en": "Hl Off", "zh": "高亮Off"},
   "vim_wrap_on": {"en": "Wrap On", "zh": "换行On"},
   "vim_wrap_off": {"en": "Wrap Off", "zh": "换行Off"},
@@ -1672,1302 +1509,6 @@ const KB_CONFIG = {
       "alts": {"й": "1", "ц": "2", "у": "3", "к": "4", "е": "5", "н": "6", "г": {"c": ["7", "Ґ", "ґ"], "up": "7", "down": null, "hold": "ґ"}, "ш": "8", "щ": "9", "з": "0", "х": "%", "ф": "@", "і": {"c": ["#", "Ї", "ї"], "up": "#", "down": null, "hold": "ї"}, "в": "₴", "а": "_", "п": "&", "р": "-", "о": "+", "л": "(", "д": ")", "ж": "/", "є": "=", "я": "*", "ч": "\"", "с": "'", "м": ":", "и": ";", "т": "!", "ь": {"c": ["?", "'"], "up": "?", "down": null, "hold": "'"}, "б": "«", "ю": "»"}
     }
   },
-  "symTabs": [
-    {
-      "id": "common",
-      "t": "sym_tab_common"
-    },
-    {
-      "id": "recent",
-      "t": "sym_tab_recent"
-    },
-    {
-      "id": "url",
-      "t": "sym_tab_url"
-    },
-    {
-      "id": "script",
-      "t": "sym_tab_script"
-    },
-    {
-      "id": "vim",
-      "t": "sym_tab_vim"
-    },
-    {
-      "id": "terminal",
-      "t": "sym_tab_terminal"
-    },
-    {
-      "id": "quotes",
-      "t": "sym_tab_quotes"
-    },
-    {
-      "id": "currency",
-      "t": "sym_tab_currency"
-    },
-    {
-      "id": "math",
-      "t": "sym_tab_math"
-    },
-    {
-      "id": "special",
-      "t": "sym_tab_special"
-    },
-    {
-      "id": "box",
-      "t": "sym_tab_box"
-    },
-    {
-      "id": "directions",
-      "t": "sym_tab_directions"
-    },
-    {
-      "id": "numbers",
-      "t": "sym_tab_numbers"
-    },
-    {
-      "id": "hiragana",
-      "t": "sym_tab_hiragana"
-    },
-    {
-      "id": "katakana",
-      "t": "sym_tab_katakana"
-    },
-    {
-      "id": "greek",
-      "t": "sym_tab_greek"
-    }
-  ],
-  "symLayouts": {
-    "common": [
-      [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "0"
-      ],
-      [
-        "-",
-        "/",
-        ":",
-        ";",
-        "[",
-        "]",
-        "|",
-        "<",
-        ">",
-        "="
-      ],
-      [
-        "{",
-        "}",
-        "&",
-        "^",
-        "`",
-        "*",
-        "\\",
-        "+",
-        "$",
-        "%"
-      ],
-      [
-        ",",
-        ".",
-        "(",
-        ")",
-        "?",
-        "!",
-        "'",
-        "\"",
-        "@",
-        "#"
-      ],
-      [
-        "_",
-        "~"
-      ]
-    ],
-    "common-zh": [
-      [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "0"
-      ],
-      [
-        "－",
-        "／",
-        "：",
-        "；",
-        "［",
-        "］",
-        "｜",
-        "＜",
-        "＞",
-        "＝"
-      ],
-      [
-        "｛",
-        "｝",
-        "＆",
-        "＾",
-        "｀",
-        "＊",
-        "＼",
-        "＋",
-        "＄",
-        "％"
-      ],
-      [
-        "，",
-        "。",
-        "（",
-        "）",
-        "？",
-        "！",
-        "‘",
-        "’",
-        "“",
-        "”"
-      ],
-      [
-        "＠",
-        "＃",
-        "＿",
-        "～",
-        "、",
-        "…",
-        "—",
-        "·",
-        "￥"
-      ]
-    ],
-    "quotes": [
-      [
-        "「",
-        "」",
-        "『",
-        "』",
-        "《",
-        "》",
-        "〈",
-        "〉",
-        "【",
-        "】"
-      ],
-      [
-        "“",
-        "”",
-        "‘",
-        "’",
-        "〔",
-        "〕",
-        "〖",
-        "〗",
-        "«",
-        "»"
-      ],
-      [
-        "(",
-        ")",
-        "[",
-        "]",
-        "{",
-        "}",
-        "<",
-        ">",
-        "\"",
-        "'"
-      ],
-      [
-        "`",
-        "〝",
-        "〞",
-        "‹",
-        "›",
-        "„",
-        "‟",
-        "‚",
-        "‛"
-      ]
-    ],
-    "currency": [
-      [
-        "$",
-        "¥",
-        "€",
-        "£",
-        "￥",
-        "¢",
-        "₩",
-        "₹",
-        "₽",
-        "₿"
-      ],
-      [
-        "฿",
-        "₫",
-        "₱",
-        "₪",
-        "₺",
-        "₴",
-        "₦",
-        "₲",
-        "₡",
-        "₭"
-      ],
-      [
-        "₮",
-        "₵",
-        "₸",
-        "₾",
-        "₼",
-        "₢",
-        "₣",
-        "₤",
-        "₥",
-        "₧"
-      ],
-      [
-        "₨",
-        "₳",
-        "₠",
-        "₯",
-        "৳",
-        "﷼",
-        "ƒ",
-        "¤"
-      ]
-    ],
-    "math": [
-      [
-        "+",
-        "-",
-        "×",
-        "÷",
-        "=",
-        "≠",
-        "≈",
-        "≤",
-        "≥",
-        "±"
-      ],
-      [
-        "∞",
-        "√",
-        "∛",
-        "∑",
-        "∏",
-        "∫",
-        "∂",
-        "∇",
-        "∆",
-        "∈"
-      ],
-      [
-        "∉",
-        "⊂",
-        "⊃",
-        "⊆",
-        "⊇",
-        "∩",
-        "∪",
-        "∅",
-        "∧",
-        "∨"
-      ],
-      [
-        "∀",
-        "∃",
-        "¬",
-        "≡",
-        "≅",
-        "∝",
-        "∠",
-        "⊥",
-        "⊕",
-        "⊗"
-      ],
-      [
-        "⊙",
-        "∴",
-        "∵",
-        "°",
-        "′",
-        "″",
-        "‰",
-        "‱",
-        "−",
-        "∓"
-      ],
-      [
-        "⋅",
-        "∗",
-        "⌈",
-        "⌉",
-        "⌊",
-        "⌋",
-        "≪",
-        "≫",
-        "∥",
-        "∣"
-      ],
-      [
-        "µ",
-        "℃",
-        "℉"
-      ]
-    ],
-    "special": [
-      [
-        "★",
-        "☆",
-        "✓",
-        "✗",
-        "✦",
-        "✧",
-        "✔",
-        "✘",
-        "☐",
-        "☑"
-      ],
-      [
-        "○",
-        "●",
-        "□",
-        "■",
-        "◇",
-        "◆",
-        "◎",
-        "◈",
-        "▲",
-        "▼"
-      ],
-      [
-        "◀",
-        "▶",
-        "◢",
-        "◣",
-        "◤",
-        "◥",
-        "♠",
-        "♥",
-        "♦",
-        "♣"
-      ],
-      [
-        "♤",
-        "♡",
-        "♢",
-        "♧",
-        "♩",
-        "♪",
-        "♫",
-        "♬",
-        "☒",
-        "✩"
-      ],
-      [
-        "♔",
-        "♕",
-        "♖",
-        "♗",
-        "♘",
-        "♙",
-        "♚",
-        "♛",
-        "♜",
-        "♝"
-      ],
-      [
-        "♞",
-        "♟",
-        "▢",
-        "▣",
-        "▤",
-        "▥",
-        "▦",
-        "▧",
-        "▨",
-        "▩"
-      ],
-      [
-        "◐",
-        "◑",
-        "◒",
-        "◓",
-        "©",
-        "®",
-        "™",
-        "§",
-        "¶",
-        "†"
-      ],
-      [
-        "‡",
-        "•",
-        "ª",
-        "º",
-        "¨",
-        "¦",
-        "–",
-        "々"
-      ]
-    ],
-    "box": [
-      [
-        "─",
-        "│",
-        "┌",
-        "┐",
-        "└",
-        "┘",
-        "├",
-        "┤",
-        "┬",
-        "┴"
-      ],
-      [
-        "┼",
-        "╭",
-        "╮",
-        "╯",
-        "╰",
-        "═",
-        "║",
-        "╔",
-        "╗",
-        "╚"
-      ],
-      [
-        "╝",
-        "╠",
-        "╣",
-        "╦",
-        "╩",
-        "╬",
-        "━",
-        "┃",
-        "┄",
-        "┅"
-      ],
-      [
-        "┆",
-        "┇",
-        "┈",
-        "┉",
-        "┊",
-        "┋",
-        "┍",
-        "┎",
-        "┏",
-        "┑"
-      ],
-      [
-        "┒",
-        "┓",
-        "┕",
-        "┖",
-        "┗",
-        "┙",
-        "┚",
-        "┛",
-        "┝",
-        "┞"
-      ],
-      [
-        "┟",
-        "┠",
-        "┡",
-        "┢",
-        "┣",
-        "┥",
-        "┦",
-        "┧",
-        "┨",
-        "┩"
-      ],
-      [
-        "┪",
-        "┫",
-        "┭",
-        "┮",
-        "┯",
-        "┰",
-        "┱",
-        "┲",
-        "┳",
-        "┵"
-      ],
-      [
-        "┶",
-        "┷",
-        "┸",
-        "┹",
-        "┺",
-        "┻",
-        "┽",
-        "┾",
-        "┿",
-        "╀"
-      ],
-      [
-        "╁",
-        "╂",
-        "╃",
-        "╄",
-        "╅",
-        "╆",
-        "╇",
-        "╈",
-        "╉",
-        "╊"
-      ],
-      [
-        "╋",
-        "╌",
-        "╍",
-        "╎",
-        "╏",
-        "╒",
-        "╓",
-        "╕",
-        "╖",
-        "╘"
-      ],
-      [
-        "╙",
-        "╛",
-        "╜",
-        "╞",
-        "╟",
-        "╡",
-        "╢",
-        "╤",
-        "╥",
-        "╧"
-      ],
-      [
-        "╨",
-        "╪",
-        "╫",
-        "╱",
-        "╲",
-        "╳",
-        "╴",
-        "╵",
-        "╶",
-        "╷"
-      ],
-      [
-        "╸",
-        "╹",
-        "╺",
-        "╻",
-        "╼",
-        "╽",
-        "╾",
-        "╿"
-      ]
-    ],
-    "directions": [
-      [
-        "←",
-        "↑",
-        "→",
-        "↓",
-        "↔",
-        "↕",
-        "↖",
-        "↗",
-        "↘",
-        "↙"
-      ],
-      [
-        "⇐",
-        "⇑",
-        "⇒",
-        "⇓",
-        "⇔",
-        "⇕",
-        "↩",
-        "↪",
-        "↰",
-        "↱"
-      ],
-      [
-        "⇦",
-        "⇧",
-        "⇨",
-        "⇩",
-        "↲",
-        "↳",
-        "⇠",
-        "⇡",
-        "⇢",
-        "⇣"
-      ]
-    ],
-    "numbers": [
-      [
-        "①",
-        "②",
-        "③",
-        "④",
-        "⑤",
-        "⑥",
-        "⑦",
-        "⑧",
-        "⑨",
-        "⑩"
-      ],
-      [
-        "⑪",
-        "⑫",
-        "⑬",
-        "⑭",
-        "⑮",
-        "⑯",
-        "⑰",
-        "⑱",
-        "⑲",
-        "⑳"
-      ],
-      [
-        "⓪",
-        "㉑",
-        "㉒",
-        "㉓",
-        "㉔",
-        "㉕",
-        "㉖",
-        "㉗",
-        "㉘",
-        "㉙"
-      ],
-      [
-        "㉚",
-        "㉛",
-        "㉜",
-        "㉝",
-        "㉞",
-        "㉟",
-        "㊱",
-        "㊲",
-        "㊳",
-        "㊴"
-      ],
-      [
-        "㊵",
-        "㊶",
-        "㊷",
-        "㊸",
-        "㊹",
-        "㊺",
-        "㊻",
-        "㊼",
-        "㊽",
-        "㊾"
-      ],
-      [
-        "㊿",
-        "⑴",
-        "⑵",
-        "⑶",
-        "⑷",
-        "⑸",
-        "⑹",
-        "⑺",
-        "⑻",
-        "⑼"
-      ],
-      [
-        "⑽",
-        "⑾",
-        "⑿",
-        "⒀",
-        "⒁",
-        "⒂",
-        "⒃",
-        "⒄",
-        "⒅",
-        "⒆"
-      ],
-      [
-        "⒇",
-        "⒈",
-        "⒉",
-        "⒊",
-        "⒋",
-        "⒌",
-        "⒍",
-        "⒎",
-        "⒏",
-        "⒐"
-      ],
-      [
-        "⒑",
-        "⒒",
-        "⒓",
-        "⒔",
-        "⒕",
-        "⒖",
-        "⒗",
-        "⒘",
-        "⒙",
-        "⒚"
-      ],
-      [
-        "⒛",
-        "Ⅰ",
-        "Ⅱ",
-        "Ⅲ",
-        "Ⅳ",
-        "Ⅴ",
-        "Ⅵ",
-        "Ⅶ",
-        "Ⅷ",
-        "Ⅸ"
-      ],
-      [
-        "Ⅹ",
-        "Ⅺ",
-        "Ⅻ",
-        "Ⅼ",
-        "Ⅽ",
-        "Ⅾ",
-        "Ⅿ",
-        "ⅰ",
-        "ⅱ",
-        "ⅲ"
-      ],
-      [
-        "ⅳ",
-        "ⅴ",
-        "ⅵ",
-        "ⅶ",
-        "ⅷ",
-        "ⅸ",
-        "ⅹ",
-        "ⅺ",
-        "ⅻ",
-        "㈠"
-      ],
-      [
-        "㈡",
-        "㈢",
-        "㈣",
-        "㈤",
-        "㈥",
-        "㈦",
-        "㈧",
-        "㈨",
-        "㈩",
-        "㊀"
-      ],
-      [
-        "㊁",
-        "㊂",
-        "㊃",
-        "㊄",
-        "㊅",
-        "㊆",
-        "㊇",
-        "㊈",
-        "㊉",
-        "〇"
-      ],
-      [
-        "№"
-      ]
-    ],
-    "hiragana": [
-      [
-        "あ",
-        "い",
-        "う",
-        "え",
-        "お",
-        "か",
-        "き",
-        "く",
-        "け",
-        "こ"
-      ],
-      [
-        "さ",
-        "し",
-        "す",
-        "せ",
-        "そ",
-        "た",
-        "ち",
-        "つ",
-        "て",
-        "と"
-      ],
-      [
-        "な",
-        "に",
-        "ぬ",
-        "ね",
-        "の",
-        "は",
-        "ひ",
-        "ふ",
-        "へ",
-        "ほ"
-      ],
-      [
-        "ま",
-        "み",
-        "む",
-        "め",
-        "も",
-        "や",
-        "ゆ",
-        "よ",
-        "ら",
-        "り"
-      ],
-      [
-        "る",
-        "れ",
-        "ろ",
-        "わ",
-        "を",
-        "ん",
-        "ゐ",
-        "ゑ"
-      ],
-      [
-        "ぁ",
-        "ぃ",
-        "ぅ",
-        "ぇ",
-        "ぉ",
-        "ゃ",
-        "ゅ",
-        "ょ",
-        "っ",
-        "ゎ"
-      ],
-      [
-        "が",
-        "ぎ",
-        "ぐ",
-        "げ",
-        "ご",
-        "ざ",
-        "じ",
-        "ず",
-        "ぜ",
-        "ぞ"
-      ],
-      [
-        "だ",
-        "ぢ",
-        "づ",
-        "で",
-        "ど",
-        "ば",
-        "び",
-        "ぶ",
-        "べ",
-        "ぼ"
-      ],
-      [
-        "ぱ",
-        "ぴ",
-        "ぷ",
-        "ぺ",
-        "ぽ",
-        "ゔ"
-      ],
-      [
-        "ー",
-        "゛",
-        "゜",
-        "ゝ",
-        "ゞ",
-        "・"
-      ]
-    ],
-    "katakana": [
-      [
-        "ア",
-        "イ",
-        "ウ",
-        "エ",
-        "オ",
-        "カ",
-        "キ",
-        "ク",
-        "ケ",
-        "コ"
-      ],
-      [
-        "サ",
-        "シ",
-        "ス",
-        "セ",
-        "ソ",
-        "タ",
-        "チ",
-        "ツ",
-        "テ",
-        "ト"
-      ],
-      [
-        "ナ",
-        "ニ",
-        "ヌ",
-        "ネ",
-        "ノ",
-        "ハ",
-        "ヒ",
-        "フ",
-        "ヘ",
-        "ホ"
-      ],
-      [
-        "マ",
-        "ミ",
-        "ム",
-        "メ",
-        "モ",
-        "ヤ",
-        "ユ",
-        "ヨ",
-        "ラ",
-        "リ"
-      ],
-      [
-        "ル",
-        "レ",
-        "ロ",
-        "ワ",
-        "ヲ",
-        "ン",
-        "ヰ",
-        "ヱ"
-      ],
-      [
-        "ァ",
-        "ィ",
-        "ゥ",
-        "ェ",
-        "ォ",
-        "ャ",
-        "ュ",
-        "ョ",
-        "ッ",
-        "ヮ"
-      ],
-      [
-        "ガ",
-        "ギ",
-        "グ",
-        "ゲ",
-        "ゴ",
-        "ザ",
-        "ジ",
-        "ズ",
-        "ゼ",
-        "ゾ"
-      ],
-      [
-        "ダ",
-        "ヂ",
-        "ヅ",
-        "デ",
-        "ド",
-        "バ",
-        "ビ",
-        "ブ",
-        "ベ",
-        "ボ"
-      ],
-      [
-        "パ",
-        "ピ",
-        "プ",
-        "ペ",
-        "ポ",
-        "ヴ",
-        "ヷ",
-        "ヸ",
-        "ヹ",
-        "ヺ"
-      ],
-      [
-        "ー",
-        "゛",
-        "゜",
-        "ヽ",
-        "ヾ",
-        "・"
-      ]
-    ],
-    "greek": [
-      [
-        "Α",
-        "Β",
-        "Γ",
-        "Δ",
-        "Ε",
-        "Ζ",
-        "Η",
-        "Θ",
-        "Ι",
-        "Κ"
-      ],
-      [
-        "Λ",
-        "Μ",
-        "Ν",
-        "Ξ",
-        "Ο",
-        "Π",
-        "Ρ",
-        "Σ",
-        "Τ",
-        "Υ"
-      ],
-      [
-        "Φ",
-        "Χ",
-        "Ψ",
-        "Ω",
-        "α",
-        "β",
-        "γ",
-        "δ",
-        "ε",
-        "ζ"
-      ],
-      [
-        "η",
-        "θ",
-        "ι",
-        "κ",
-        "λ",
-        "μ",
-        "ν",
-        "ξ",
-        "ο",
-        "π"
-      ],
-      [
-        "ρ",
-        "ς",
-        "σ",
-        "τ",
-        "υ",
-        "φ",
-        "χ",
-        "ψ",
-        "ω",
-        "Ά"
-      ],
-      [
-        "Έ",
-        "Ή",
-        "Ί",
-        "Ό",
-        "Ύ",
-        "Ώ",
-        "ά",
-        "έ",
-        "ή",
-        "ί"
-      ],
-      [
-        "ό",
-        "ύ",
-        "ώ",
-        "Ϊ",
-        "Ϋ",
-        "ϊ",
-        "ϋ",
-        "ΐ",
-        "ΰ"
-      ]
-    ],
-    "terminal": [
-      [
-        "~/",
-        "./",
-        "../",
-        "|",
-        ">",
-        ">>",
-        "&&",
-        "||"
-      ],
-      [
-        "$",
-        "${}",
-        "$()",
-        "'",
-        "\"",
-        "`",
-        ";",
-        "#"
-      ],
-      [
-        "*",
-        "?",
-        "[ ]",
-        "<",
-        "=",
-        "2>&1",
-        "\\",
-        "!"
-      ]
-    ],
-    "script": [
-      [
-        "if",
-        "then",
-        "elif",
-        "else",
-        "fi",
-        "esac"
-      ],
-      [
-        "for",
-        "in",
-        "do",
-        "done",
-        "while",
-        "until"
-      ],
-      [
-        "case",
-        "function",
-        "local",
-        "exit",
-        "echo",
-        "printf"
-      ]
-    ],
-    "vim": [
-      [
-        {
-          "t": "ggVGy",
-          "seq": "\u001bggVGy"
-        },
-        {
-          "t": "ggdG",
-          "seq": "\u001bggdG"
-        },
-        {
-          "t": "%y",
-          "seq": "\u001b:%y\r"
-        },
-        {
-          "t": "ciw",
-          "seq": "\u001bciw"
-        },
-        {
-          "t": "ci\"",
-          "seq": "\u001bci\""
-        },
-        {
-          "t": "ci(",
-          "seq": "\u001bci("
-        }
-      ],
-      [
-        {
-          "t": "vim_hl_off",
-          "seq": "\u001b:noh\r"
-        },
-        {
-          "t": "vim_wrap_on",
-          "seq": "\u001b:set wrap\r"
-        },
-        {
-          "t": "vim_wrap_off",
-          "seq": "\u001b:set nowrap\r"
-        },
-        {
-          "t": "vim_syn_on",
-          "seq": "\u001b:syntax on\r"
-        },
-        {
-          "t": "vim_syn_off",
-          "seq": "\u001b:syntax off\r"
-        },
-        {
-          "t": "vim_num_toggle",
-          "seq": "\u001b:set number!\r"
-        }
-      ],
-      [
-        {
-          "t": "vim_utf8",
-          "seq": "\u001b:e! ++enc=utf-8\r"
-        },
-        {
-          "t": "vim_sudo_w",
-          "seq": "\u001b:w !sudo tee % >/dev/null\r"
-        },
-        {
-          "t": "e!",
-          "seq": "\u001b:e!\r"
-        },
-        {
-          "t": "wq",
-          "seq": "\u001b:wq\r"
-        },
-        {
-          "t": "q!",
-          "seq": "\u001b:q!\r"
-        },
-        {
-          "t": "vim_sort",
-          "seq": "\u001b:%sort\r"
-        }
-      ]
-    ],
-    "url": [
-      [
-        "http://",
-        "https://",
-        "www.",
-        ".com",
-        ".cn"
-      ],
-      [
-        "git",
-        "sudo",
-        "ssh",
-        "curl",
-        "wget"
-      ],
-      [
-        "{ }",
-        "[ ]",
-        "( )",
-        "< >",
-        "2>&1"
-      ]
-    ]
-  },
   "ctrlComboGrid": [
     [
       {
@@ -3057,7 +1598,6 @@ const KB_CONFIG = {
     ]
   ]
 };
-const CLIPBOARD_TEXT_LIMIT = 100000;
 const KEY_ROWS_HEIGHT = { min: 118, max: 222, step: 4, default: 158 };
 
 class SoftKeyboard {
@@ -3069,7 +1609,6 @@ class SoftKeyboard {
         this._touchOrigin = null;
         this._lpFired = false;
         this._lpConsumed = false;
-        this._hintTimer = null;
         this._lastShiftTap = null;
         this._flickBadgeTimer = null;
         this._snipDragInstalled = false;
@@ -3077,8 +1616,6 @@ class SoftKeyboard {
         this._editingSnippetId = null;
     }
 
-    SYM_TABS = KB_CONFIG.symTabs;
-    SYM_LAYOUTS = KB_CONFIG.symLayouts;
     CTRL_COMBO_GRID = KB_CONFIG.ctrlComboGrid;
     ALT_COMBO_GRID = KB_CONFIG.altComboGrid;
 
@@ -3087,8 +1624,6 @@ class SoftKeyboard {
         [{ t: 'Shift+Tab', ch: '\x1b[Z' }, { t: 'Win+Tab', ch: '\x1b[9;9u' }],
     ]
 
-    _symLayout = 'common';
-    _fullWidthSymbols = false;
     _sortMode = false;
     _flickEnabled = true;
     // 以下为可调项(键盘设置面板,localStorage 持久化,setter 见文件尾部):
@@ -3112,27 +1647,12 @@ class SoftKeyboard {
         if (this._setupDone || (!mobile && !floating)) return;
         this._setupDone = true;
 
-        if (store.getItem('terminal_kb_flick') === '0') {
-            this._flickEnabled = false;
-            const cb = document.getElementById('setFlick');
-            if (cb) cb.checked = false;
-        }
         this._restoreTunables();
         this._applyKeyRowsHeight(this._readKeyRowsHeight());
         this._syncSegUi();
-        this.renderQwerty();
-        this.renderSymTabs();
-        this.renderSymGrid();
-        const symbolTabs = document.getElementById('symTabs');
-        symbolTabs.addEventListener('wheel', event => {
-            if (event.ctrlKey || event.shiftKey || event.deltaX || symbolTabs.scrollWidth <= symbolTabs.clientWidth) return;
-            const step = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? symbolTabs.clientWidth : 1;
-            symbolTabs.scrollLeft += event.deltaY * step;
-            event.preventDefault();
-        }, { passive: false });
         if (mobile) document.getElementById('softKeyboard').style.display = 'block';
         this._swiping = false;
-        this._bindSoftKeyboardKeys(document.querySelectorAll('#softKeyboard .kb-key, #softKeyboard .sym-tab'));
+        this._bindSoftKeyboardKeys(document.querySelectorAll('#softKeyboard .kb-key'));
 
         // Swipe/flick gestures on soft keyboard (works on buttons too)
         this._setupSwipeGestures(document.getElementById('softKeyboard'));
@@ -3172,10 +1692,9 @@ class SoftKeyboard {
     }
 
     // 键级 touch 绑定:防抢焦点 + 长按行为(repeat/popup/lock/hint)。
-    // 动态渲染的键(renderQwerty/renderSymGrid)也走这里。
+    // 动态渲染的键(renderQwerty)也走这里。
     _bindKeyTouch(btn) {
-        if (btn._kbBound || btn.closest('.kb-numpad-symbols, .kb-symbol-tabs, .kb-line, .kb-mic')
-            || (!btn.dataset.lp && btn.closest('.kb-symbol-scroll'))) return;
+        if (btn._kbBound || btn.closest('.kb-numpad-symbols, [data-own-touch]')) return;
         btn._kbBound = true;
         btn.setAttribute('tabindex', '-1');
         const lp = btn.dataset.lp;
@@ -3212,11 +1731,10 @@ class SoftKeyboard {
         }
         btn.addEventListener('touchstart', (e) => {
             e.preventDefault(); // prevent focus change
-            if (!btn.matches('#skShift,.shift-copy')) this._lastShiftTap = null;
+            if (btn.id !== 'skShift') this._lastShiftTap = null;
             touchGen = this._holdGen;
             btn.classList.add('active-touch');
             this._lpFired = false;
-            this.hideHint();
             this._touchOrigin = { x: e.touches[0].clientX, y: e.touches[0].clientY };
             // 长按行为一旦触发,本次 touch 专属长按交互(_lpConsumed):
             // 左右滑跟手 scrub 关闭直到松手,滑动用于 popup 拖选等。
@@ -3257,16 +1775,6 @@ class SoftKeyboard {
                         this._vibrate(20);
                         this.lockShift();
                     }, this._lpDelay);
-                } else if (lp === 'hint') {
-                    // 长按看上屏序列(不发送),短按发送(_lpFired 复用"跳过 click"语义)
-                    holdTimer = setTimeout(() => {
-                        holdTimer = null;
-                        if (stale() || this._swiping) return;
-                        this._lpConsumed = true;
-                        this._lpFired = true;
-                        this._vibrate(15);
-                        this.showHint(btn);
-                    }, this._lpDelay + 150);
                 } else if (lp === 'snippets') {
                     holdTimer = setTimeout(() => {
                         holdTimer = null;
@@ -3276,23 +1784,15 @@ class SoftKeyboard {
                         this._vibrate(15);
                         this.toggleSnippetPanel();
                     }, this._lpDelay);
-                } else if (lp === 'ime') {
+                } else if (lp === 'numbers' || lp === 'ime') {
                     holdTimer = setTimeout(() => {
                         holdTimer = null;
                         if (stale() || this._swiping) return;
                         this._lpConsumed = true;
                         this._lpFired = true;
                         this._vibrate(15);
-                        holdLanguage();
-                    }, this._lpDelay);
-                } else if (lp === 'numbers') {
-                    holdTimer = setTimeout(() => {
-                        holdTimer = null;
-                        if (stale() || this._swiping) return;
-                        this._lpConsumed = true;
-                        this._lpFired = true;
-                        this._vibrate(15);
-                        this.showNumberPad();
+                        if (lp === 'ime') holdLanguage();
+                        else this.showNumberPad();
                     }, this._lpDelay);
                 } else if (lp === 'combos') {
                     // 长按 Ctrl/Alt/Tab：data-grid 选网格，拖选提交。
@@ -3385,7 +1885,7 @@ class SoftKeyboard {
 
         // Capture phase so we see ALL touches including those on buttons
         el.addEventListener('touchstart', (e) => {
-            if (e.target.closest('#kbLibraryPanel, .kb-library-editor, #kbSettingsPanel, .kb-numpad-symbols, .kb-symbol-tabs, .kb-symbol-scroll, .kb-line, .kb-mic, #voiceBar')) {
+            if (e.target.closest('#kbLibraryPanel, .kb-library-editor, #kbSettingsPanel, .kb-numpad-symbols, [data-own-touch]')) {
                 originX = null;
                 return;
             }
@@ -3429,7 +1929,6 @@ class SoftKeyboard {
                     && Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy);
                 if (!precision && Math.sqrt(dx * dx + dy * dy) < th) return;
                 this._swiping = true; // 位移超阈值:松开不再触发 click
-                this.hideHint(); // 长按序列提示浮层(符号层)不再有意义
                 el.querySelectorAll('.active-touch').forEach(b => b.classList.remove('active-touch'));
 
                 if (dy <= -th && Math.abs(dy) >= Math.abs(dx)) {
@@ -3627,6 +2126,7 @@ class SoftKeyboard {
         // 返回 null = 未存储/非法 → 用 dft。String(null)='null' 会把
         // "未存储"误判成 false,曾致震动默认被关(开关怎么开都不生效)。
         'terminal_kb_haptic': { pick: (v) => v === null ? null : v === '1', field: '_haptic', dft: true },
+        'terminal_kb_flick': { pick: (v) => v === null ? null : v === '1', field: '_flickEnabled', dft: true },
         'terminal_kb_lp_delay': { pick: (v) => ['250', '350', '500'].includes(v) ? Number(v) : null, field: '_lpDelay', dft: 350 },
         'terminal_kb_scrub_gain': { pick: (v) => ['1', '2', '3', '4', '5'].includes(v) ? Number(v) : null, field: '_scrubGain', dft: 3 },
         'terminal_kb_slop_gain': { pick: (v) => ['0.7', '1', '1.5'].includes(v) ? Number(v) : null, field: '_slopGain', dft: 1 },
@@ -3684,6 +2184,7 @@ class SoftKeyboard {
         });
         const cb = document.getElementById('setHaptic');
         if (cb) cb.checked = this._haptic;
+        document.getElementById('setFlick').checked = this._flickEnabled;
     }
 
     // ===== 布局(alts 规范化访问) =====
@@ -3741,6 +2242,7 @@ class SoftKeyboard {
             this._bindKeyTouch(btn);
             return btn;
         };
+        this._mkFnKey = mkFnKey;
 
         if (numberRow()) {
             const row = mkRow(false);
@@ -3809,7 +2311,7 @@ class SoftKeyboard {
     _showKeyLayer(id) {
         this._signs = id === 'signLayer';
         if (this._signs) { signTyped = false; showSigns(0); }
-        for (const name of ['qwertyLayer', 'symbolLayer', 'numPadLayer', 'signLayer']) {
+        for (const name of ['qwertyLayer', 'numPadLayer', 'signLayer']) {
             const layer = document.getElementById(name);
             if (layer) layer.style.display = name === id ? 'block' : 'none';
         }
@@ -3860,136 +2362,6 @@ class SoftKeyboard {
         layer.replaceChildren(grid);
         this._bindSoftKeyboardKeys(grid.querySelectorAll('.kb-key'));
         this._showKeyLayer('numPadLayer');
-    }
-
-    setSymLayout(name) {
-        if (name === 'common' && this._symLayout === name && this.SYM_LAYOUTS['common-zh']) {
-            this._fullWidthSymbols = !this._fullWidthSymbols;
-        }
-        this._symLayout = name;
-        document.querySelectorAll('#symbolLayer .sym-tab').forEach(t => {
-            const selected = t.dataset.sym === name;
-            t.classList.toggle('active', selected);
-            t.setAttribute('aria-pressed', String(selected));
-            const width = t.querySelector('.sym-width');
-            if (width) width.textContent = this._keyboardT(this._fullWidthSymbols ? 'sym_full_width' : 'sym_half_width');
-        });
-        this.renderSymGrid();
-    }
-
-    renderSymTabs() {
-        const strip = document.getElementById('symTabs');
-        strip.replaceChildren();
-        for (const t of this.SYM_TABS) {
-            const b = document.createElement('button');
-            const selected = t.id === this._symLayout;
-            b.type = 'button';
-            b.className = 'sym-tab' + (selected ? ' active' : '');
-            b.dataset.sym = t.id;
-            b.tabIndex = -1;
-            b.setAttribute('aria-pressed', String(selected));
-            b.textContent = this._keyboardT(t.t);
-            if (t.id === 'common' && this.SYM_LAYOUTS['common-zh']) {
-                const width = document.createElement('span');
-                width.className = 'sym-width';
-                width.textContent = this._keyboardT(this._fullWidthSymbols ? 'sym_full_width' : 'sym_half_width');
-                b.append(width);
-            }
-            b.addEventListener('click', () => this.setSymLayout(t.id));
-            strip.append(b);
-        }
-    }
-
-    renderSymGrid() {
-        const grid = document.getElementById('symGrid');
-        grid.innerHTML = (globalThis.__omtTrustedHtml || ((v) => v))('');
-        const visibleRows = Math.max(3, this._letterLayout().rows.length);
-        grid.style.setProperty('--kb-symbol-rows', visibleRows);
-        grid.scrollTop = 0;
-        const showRecent = this._symLayout === 'recent';
-        grid.classList.toggle('kb-symbol-recent', showRecent);
-        let rows;
-        let emptyHint = null;
-        if (showRecent) {
-            const recent = this._loadRecent();
-            rows = [recent];
-            if (recent.length === 0) {
-                emptyHint = document.createElement('div');
-                emptyHint.className = 'sym-empty';
-                emptyHint.innerHTML = (globalThis.__omtTrustedHtml || ((v) => v))(this._keyboardTHtml('sym_recent_empty'));
-            }
-        } else {
-            const fullWidth = this._symLayout === 'common' && this._fullWidthSymbols
-                ? this.SYM_LAYOUTS['common-zh'] : null;
-            rows = [...(fullWidth || this.SYM_LAYOUTS[this._symLayout] || [])];
-        }
-        // 长表滚动，短表补齐空行。切换分类时键盘和终端高度保持原位。
-        grid.classList.toggle('kb-symbol-scroll', rows.length > visibleRows);
-        if (!showRecent) {
-            while (rows.length < visibleRows) rows.push([]);
-        }
-        rows.forEach((rowKeys, idx) => {
-            const rowEl = document.createElement('div');
-            rowEl.className = 'kb-row kb-letters';
-            grid.appendChild(rowEl);
-            rowKeys.forEach(cell => {
-                const c = typeof cell === 'string' ? { t: cell, seq: cell } : cell;
-                const btn = document.createElement('button');
-                btn.tabIndex = -1;
-                const label = this._keyboardT(c.t); // 非 i18n 键时原样返回
-                btn.className = 'kb-key' + (label.length > 2 ? ' sym-multi' : '');
-                if (showRecent && [...label].length > 1) btn.classList.add('sym-recent-wide');
-                btn.textContent = label;
-                if (typeof cell !== 'string') { // 组合键:长按看上屏序列(不发送),短按发送
-                    btn.dataset.hint = this._seqReadable(c.seq);
-                    btn.dataset.lp = 'hint';
-                }
-                btn.addEventListener('click', () => this.sendSymKey(c.t, c.seq));
-                rowEl.appendChild(btn);
-                this._bindKeyTouch(btn);
-            });
-            if (idx === 0 && emptyHint) rowEl.appendChild(emptyHint);
-        });
-    }
-
-    // ===== 最近使用(符号层点击记录,localStorage) =====
-    _recentExcludedSymbols() {
-        const leading = (this.SYM_LAYOUTS.common ?? []).slice(0, 3).flat();
-        return new Set(leading.filter(cell => typeof cell === 'string' && /^[\x20-\x7e]$/.test(cell)));
-    }
-
-    _loadRecent(excluded = this._recentExcludedSymbols()) {
-        try {
-            const raw = this._recent; // in memory only: nothing typed is stored
-            if (raw) return raw
-                .map(x => (typeof x === 'string' ? { t: x, seq: x } : x))
-                .filter(x => typeof x?.t === 'string' && typeof x.seq === 'string'
-                    && (x.t !== x.seq || !excluded.has(x.t)))
-                .slice(0, 15);
-        } catch (e) { /* ignore */ }
-        return [];
-    }
-
-    _pushRecent(t, seq) {
-        if (Phone.secret()) return; // a password
-        const excluded = this._recentExcludedSymbols();
-        if (t === seq && excluded.has(t)) return;
-        let r = this._loadRecent(excluded).filter(x => x.t !== t);
-        r.unshift({ t, seq });
-        if (r.length > 15) r = r.slice(0, 15);
-        this._recent = r;
-    }
-
-    sendSymKey(t, seq) {
-        if (!this.host.canSend()) return;
-        this._pushRecent(t, seq);
-        this._sendLiteral(seq);
-        this.clearModifiers();
-        // 停留在"最近"组时,重排让刚点的排最前
-        if (this._symLayout === 'recent' &&
-            document.getElementById('symbolLayer').style.display !== 'none') {
-            this.renderSymGrid();
-        }
     }
 
     // ===== 长按 popup(字母键):横排候选 = [...c 列表, 大写, 小写],默认选中大写 =====
@@ -4186,43 +2558,6 @@ class SoftKeyboard {
     }
 
     // 序列 → vim 记法可读形式(<Esc>:noh<CR>)
-    _seqReadable(seq) {
-        let out = '';
-        for (const ch of seq) {
-            if (ch === '\x1b') out += '<Esc>';
-            else if (ch === '\r') out += '<CR>';
-            else if (ch === '\t') out += '<Tab>';
-            else if (ch === '\n') out += '<LF>';
-            else out += ch;
-        }
-        return out;
-    }
-
-    // 长按浮层:caption(效果)+ 实际上屏序列
-    showHint(btn) {
-        const el = document.getElementById('keyHint');
-        el.querySelector('.kh-title').textContent = btn.textContent;
-        el.querySelector('.kh-body').textContent = this._keyboardT('softkey_hint_sends') + btn.dataset.hint;
-        el.classList.add('open');
-        const r = btn.getBoundingClientRect();
-        const w = el.offsetWidth, h = el.offsetHeight;
-        let left = r.left + r.width / 2 - w / 2;
-        left = Math.max(6, Math.min(left, window.innerWidth - w - 6));
-        let top = r.top - h - 8;
-        if (top < 44) top = r.bottom + 8;
-        el.style.left = left + 'px';
-        el.style.top = top + 'px';
-        clearTimeout(this._hintTimer);
-        this._hintTimer = setTimeout(() => this.hideHint(), 1800);
-    }
-
-    hideHint() {
-        clearTimeout(this._hintTimer);
-        this._hintTimer = null;
-        const el = document.getElementById('keyHint');
-        if (el) el.classList.remove('open');
-    }
-
     // --- Soft Keyboard ---
     toggleModifier(mod) {
         this._lastShiftTap = null;
@@ -4279,7 +2614,7 @@ class SoftKeyboard {
     }
 
     updateKeyLabels() {
-        for (const copy of document.querySelectorAll('.shift-copy')) {
+        for (const copy of document.querySelectorAll('#skShift,.shift-copy')) {
             copy.classList.toggle('active', this.modifiers.shift);
             copy.classList.toggle('locked', this.modifiers.caps);
         }
@@ -4287,7 +2622,7 @@ class SoftKeyboard {
         document.querySelectorAll('#softKeyboard .kb-key[data-key] .kb-main').forEach(main => {
             const key = main.closest('.kb-key').getAttribute('data-key');
             if (!key || key.length !== 1) return;
-            main.textContent = key.toUpperCase();
+            if (main.textContent !== key.toUpperCase()) main.textContent = key.toUpperCase();
         });
     }
 
@@ -4388,11 +2723,6 @@ class SoftKeyboard {
     _setupClipboard() {
         const library = document.getElementById('kbLibraryPanel');
         if (!library) return;
-        document.addEventListener('paste', event => {
-            if (event.isTrusted && event.target.closest('.xterm-helper-textarea')) {
-                this.rememberClipboardText(event.clipboardData?.getData('text/plain'));
-            }
-        }, true);
         document.getElementById('kbClipboardTab').addEventListener('click', () => this._showLibraryPanel('clipboard'));
         document.getElementById('kbSnippetTab').addEventListener('click', () => this._showLibraryPanel('snippets'));
         document.getElementById('kbLibraryClose').addEventListener('click', () => this._closeLibraryPanel());
@@ -4419,17 +2749,12 @@ class SoftKeyboard {
         document.getElementById('spForm').addEventListener('close', () => { this._editingSnippetId = null; });
         window.visualViewport?.addEventListener('resize', () => this.syncLibraryEditorViewport());
         window.visualViewport?.addEventListener('scroll', () => this.syncLibraryEditorViewport());
-        window.addEventListener('storage', event => {
-            if (event.key === 'terminal_kb_clipboard' || event.key === null) this._renderClipboardHistory();
-        });
-
         // Refresh clipboard panel immediately whenever the window regains focus
         // (e.g. right after dismissing a native consent dialog or switching back
         // from another app with newly copied text) so the user never has to close
         // and reopen the clipboard panel to see the latest item.
         const refreshOpenClipboard = () => {
-            if (this._libraryTab !== 'clipboard' || document.hidden) return;
-            void this._readClipboardText({ explicit: true });
+            if (!document.hidden) this._renderClipboardHistory();
         };
         window.addEventListener('focus', refreshOpenClipboard);
         document.addEventListener('visibilitychange', refreshOpenClipboard);
@@ -4440,29 +2765,6 @@ class SoftKeyboard {
     // The app collects what is copied, also while no keys are shown, and keeps it in memory only.
     _readClipboardHistory() {
         return JSON.parse(Phone.clips());
-    }
-
-    rememberClipboardText(text) {
-        this._renderClipboardHistory();
-    }
-
-    async _readClipboardText({ explicit = false } = {}) {
-        if (!explicit && (this._clipboardRead || document.hidden || !document.hasFocus())) return;
-        const read = {};
-        this._clipboardRead = read;
-        try {
-            const pending = explicit ? this.host.readClipboardText?.() : undefined;
-            const native = pending === undefined ? undefined : await pending;
-            const text = native === undefined ? await navigator.clipboard.readText() : native;
-            if (this._clipboardRead !== read || document.hidden || (!explicit && !document.hasFocus())) return;
-            if (typeof text === 'string' && text.length > 0) {
-                this._lastClipboardText = text;
-                this.rememberClipboardText(text);
-            }
-        } catch (_) { /* System or browser denied clipboard access. */ }
-        finally {
-            if (this._clipboardRead === read) this._clipboardRead = null;
-        }
     }
 
     toggleClipboardPanel() {
@@ -4501,7 +2803,6 @@ class SoftKeyboard {
         this._libraryEscape ||= this.host.registerPopupEscape?.(library, () => this._closeLibraryPanel());
         if (clipboard) {
             this._renderClipboardHistory();
-            void this._readClipboardText({ explicit: true });
         } else {
             this._renderSnippets();
         }
@@ -4883,13 +3184,12 @@ class SoftKeyboard {
     }
 }
 
-window.__omtSoftKeyboard = { SoftKeyboard, layouts: KB_CONFIG.layouts };
+window.__omtSoftKeyboard = { SoftKeyboard };
 })();
 </script>
 <script>
 // PocketNT adapter for the Oh My Term keyboard. No terminal emulator is needed.
 const byId = id => document.getElementById(id);
-const KB_LAYOUTS = window.__omtSoftKeyboard.layouts;
 const dock = byId('dock');
 // What a symbol offers when held; letting go at once gives the first.
 const SIGN_ALTS = Object.fromEntries(Object.entries({ 1:'¹½⅓¼⅛', 2:'²⅔', 3:'³¾⅜', 4:'⁴', 5:'⅝', 7:'⅞', 0:'ⁿ∅', '#':'№', '&':'§', '-':'–—·', '+':'±',
@@ -4898,7 +3198,7 @@ const SIGN_ALTS = Object.fromEntries(Object.entries({ 1:'¹½⅓¼⅛', 2:'²⅔
     .map(([key, more]) => [key, { c:[...more], up:null, down:null, hold:more[0] }]));
 const MONEY = { en:'$€£₴₽¥¢', ru:'₽$€₴£¥¢', uk:'₴$€£₽¥¢' };
 const LANGUAGES = { en: 'English', ru: 'Русский', uk: 'Українська' };
-let languages, language;
+let languages, language, signTyped = false, signsReady = false;
 function readLanguages() {
     const on = (store.getItem('languages') ?? 'en,ru,uk').split(',').filter(name => LANGUAGES[name]);
     languages = on.length ? on : ['en'];
@@ -4911,10 +3211,8 @@ function renderLetters() {
     dock.classList.toggle('numbers', numberRow());
     byId('numbers').checked = numberRow();
     kb.renderQwerty();
-    const shift = byId('skShift');
-    shift.classList.toggle('active', kb.modifiers.shift);
-    shift.classList.toggle('locked', kb.modifiers.caps);
-    renderSigns();
+    signsReady = false;
+    if (kb._signs) showSigns(0);
     applyGap(savedGap());
 }
 // Russian and Ukrainian are one group. The globe goes between English and the one of them that is in use; holding it takes the other one.
@@ -4952,7 +3250,6 @@ byId('about').textContent = zh ? '关于' : 'About';
 byId('allSettings').textContent = zh ? '全部设置' : 'All settings';
 byId('allSettings').onclick = () => Phone.settings();
 byId('about').onclick = () => Phone.about();
-byId('castSafeLeftLabel').textContent = zh ? '投屏键盘左侧避让安全区' : 'Left safe area for casting keyboard';
 byId('themeTitle').textContent = zh ? '色彩模式' : 'Color mode';
 const themeChoices = byId('keyboardTheme').querySelectorAll('button');
 const themeNames = zh ? ['跟随', '亮色', '暗色'] : ['System', 'Light', 'Dark'];
@@ -4971,8 +3268,6 @@ window.refreshKeyboardTheme = () => {
     }
 };
 window.refreshKeyboardTheme();
-byId('autoLabel').textContent = zh ? '竖屏自动显示键盘' : 'Open automatically in portrait';
-byId('preferLabel').textContent = zh ? '默认使用内建软键盘' : 'Use the built-in keyboard by default';
 
 // The keyboard's window never has the focus of Android, so its own editors get the keys from here.
 let lastField = null;
@@ -4990,9 +3285,10 @@ function textOut(text) {
     if (editorField()) document.execCommand('insertText', false, text);
     else Phone.text(text);
 }
-function keyOut(vk, mask) {
+function keyOut(vk, mask, times = 1) {
     const field = editorField();
-    if (!field) return Phone.press(vk, mask);
+    if (!field) return Phone.press(vk, mask, times);
+    if (times > 1) keyOut(vk, mask, times - 1);
     const char = Phone.character(vk, !!(mask & 1));
     const moves = { 35:['forward','lineboundary'], 36:['backward','lineboundary'], 37:['backward','character'],
         38:['backward','line'], 39:['forward','character'], 40:['forward','line'] };
@@ -5081,7 +3377,6 @@ function bindLineKey(button, repeats) {
     button.addEventListener('contextmenu', e => e.preventDefault());
 }
 // ---- Symbols: two pages, each symbol where Gboard has it ----
-let signTyped = false;
 function renderSigns() {
     const money = MONEY[language][0];
     SIGN_ALTS[money] = { c:[...MONEY[language]].slice(1), up:null, down:null, hold:MONEY[language][1] };
@@ -5095,20 +3390,11 @@ function renderSigns() {
             page.append(line);
             return line;
         };
-        const add = (line, button, width) => {
-            button.type = 'button';
-            if (width) button.style.setProperty('--w', width);
-            kb._bindKeyTouch(button);
+        const special = (line, html, width, action, lp) => {
+            const button = kb._mkFnKey(html, action, { lp });
+            button.style.setProperty('--w', width);
             line.append(button);
             return button;
-        };
-        const special = (line, text, width, action, lp) => {
-            const button = document.createElement('button');
-            button.className = 'kb-key kb-special';
-            button.textContent = text;
-            if (lp) button.dataset.lp = lp;
-            button.onclick = action;
-            return add(line, button, width);
         };
         const signs = (line, text) => {
             for (const key of text) {
@@ -5118,7 +3404,8 @@ function renderSigns() {
                 button.textContent = key;
                 if (SIGN_ALTS[key]) button.dataset.lp = 'popup';
                 button.onclick = () => kb.sendSoftKey(key);
-                add(line, button);
+                kb._bindKeyTouch(button);
+                line.append(button);
             }
         };
         // As in Gboard: a space or Enter after a symbol brings the letters back.
@@ -5130,7 +3417,7 @@ function renderSigns() {
         signs(row(), keys[0]);
         signs(row(), keys[1]);
         let line = row();
-        special(line, at ? '?123' : '=\\<', 1.5, () => showSigns(1 - at));
+        special(line, at ? '?123' : '=\\&lt;', 1.5, () => showSigns(1 - at));
         signs(line, keys[2]);
         special(line, '⌫', 1.5, () => kb.sendSoftKey('Backspace'), 'repeat').classList.add('kb-icon');
         line = row();
@@ -5139,14 +3426,14 @@ function renderSigns() {
         special(line, '12\n34', 1, () => kb.showNumberPad()).classList.add('kb-pad');
         special(line, languages.length > 1 ? LANGUAGES[language] : i18n.t('softkey_space'), 4, end(' ')).classList.add('kb-space');
         signs(line, keys[4]);
-        const enter = special(line, '', 1.5, end('Enter'));
-        enter.replaceChildren(document.querySelector('#qwertyLayer .kb-enter svg').cloneNode(true));
-        enter.classList.add('kb-icon', 'kb-enter');
+        special(line, document.querySelector('#qwertyLayer .kb-enter').innerHTML, 1.5, end('Enter'), 'repeat').classList.add('kb-icon', 'kb-enter');
         return page;
     });
     byId('signLayer').replaceChildren(...both);
 }
 function showSigns(page) {
+    if (!signsReady) renderSigns();
+    signsReady = true;
     [...byId('signLayer').children].forEach((one, at) => { one.hidden = at !== page; });
 }
 byId('numbersLabel').textContent = zh ? '数字行' : 'Number row';
@@ -5161,7 +3448,7 @@ function applyControls() {
     const line = store.getItem('controls') === 'line';
     dock.classList.toggle('one-line', line);
     byId('kbLine').hidden = !line;
-    byId(line ? 'kbLine' : 'kbControls').append(byId('voiceBar'));
+    byId(line ? 'kbLine' : 'kbControls').append(byId('mic'), byId('voiceBar'));
     for (const button of byId('controls').children) button.classList.toggle('active', (button.dataset.kind === 'line') === line);
 }
 for (const button of byId('controls').children) {
@@ -5236,8 +3523,7 @@ function keyStroke(key, mods) {
 // Literal commits also carry OMTA's scrub gestures and long-press shortcuts.
 function send(seq) {
     if (/^(?:\x1b\[[CD]){2,}$/.test(seq)) {
-        for (let i = 2; i < seq.length; i += 3) keyOut(seq[i] === 'C' ? 39 : 37, 0);
-        return;
+        return keyOut(seq[2] === 'C' ? 39 : 37, 0, seq.length / 3);
     }
     const arrows = { A:38, B:40, C:39, D:37, H:36, F:35, Z:9 };
     const move = /^\x1b\[(?:1;(\d))?([ABCDHFZ])$/.exec(seq);
@@ -5263,8 +3549,6 @@ function send(seq) {
     }
 }
 
-const embedded = Phone.embedded();
-document.documentElement.classList.toggle('external', embedded);
 const orientation = () => innerWidth > innerHeight ? 'landscape' : 'portrait';
 const setting = name => orientation() + '.' + name;
 let floating;
@@ -5273,16 +3557,20 @@ const WIN_GRID = [
     [['←',37], ['D',68], ['→',39]],
     [['↑',38], ['S',83], ['↓',40]],
 ].map(row => row.map(([name, vk]) => ({t:'Win+' + name, ch:vk})));
+let told = '';  // the bounds that the app knows
 function report() {
     const rects = [dock, ...document.querySelectorAll(
         '#kbSettingsPanel.open,#kbLibraryPanel:not([hidden]),dialog[open],.floating-keyboard-control,.floating-keyboard-resize'
     )].flatMap(el => Array.from(el.getClientRects()));
     if (innerWidth < 1 || innerHeight < 1) return;
-    Phone.bounds(floating ? 0 : dock.offsetHeight / innerHeight, innerWidth > innerHeight,
+    const now = [floating ? 0 : dock.offsetHeight / innerHeight, innerWidth > innerHeight,
         Math.min(...rects.map(r => r.left)) / innerWidth,
         Math.min(...rects.map(r => r.top)) / innerHeight,
         Math.max(...rects.map(r => r.right)) / innerWidth,
-        Math.max(...rects.map(r => r.bottom)) / innerHeight);
+        Math.max(...rects.map(r => r.bottom)) / innerHeight];
+    if (told === String(now)) return;
+    told = String(now);
+    Phone.bounds(...now);
 }
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
 function place(x, y, w) {
@@ -5307,7 +3595,7 @@ byId('gapTitle').textContent = zh ? '按键间距' : 'Space between keys';
 byId('gapReset').setAttribute('aria-label', i18n.t('reset_to_default'));
 byId('gapHelp').textContent = zh ? '如果经常误按相邻的字母，请调大此值。' : 'Increase this if you often hit a neighbouring letter by mistake.';
 function applyGap(wanted) {
-    const letters = KB_LAYOUTS[language === 'en' ? 'qwerty' : language].rows[0].length;
+    const letters = kb._letterLayout().rows[0].length;
     const most = clamp(Math.floor(dock.clientWidth / letters / 5), 4, GAP.max);
     const gap = clamp(Math.round(wanted) || GAP.min, GAP.min, most);
     gapLevel.max = most;
@@ -5326,7 +3614,7 @@ byId('gapReset').onclick = () => {
 function arrange() {
     kb._applyKeyRowsHeight(kb._readKeyRowsHeight());
     const saved = store.getItem(setting('floating'));
-    floating = !embedded && (saved === null ? orientation() === 'landscape' : saved === '1');
+    floating = saved === null ? orientation() === 'landscape' : saved === '1';
     dock.classList.toggle('floating-keyboard', floating);
     if (floating) place(Number(store.getItem(setting('kbLeft')) ?? innerWidth), Number(store.getItem(setting('kbTop')) ?? innerHeight),
         Number(store.getItem(setting('kbWidth')) ?? 365));
@@ -5334,6 +3622,7 @@ function arrange() {
     applyGap(savedGap());
     fadeLevel.value = store.getItem(setting('fade')) ?? '0';
     fade();
+    told = '';
     report();
 }
 function setFloating(on) {
@@ -5375,14 +3664,12 @@ for (const handle of dock.querySelectorAll('[data-edge],.floating-keyboard-grip'
 const kb = new window.__omtSoftKeyboard.SoftKeyboard({
     isMobile: () => true, canSend: () => true, send, requestFit: report, syncGeometry: report, syncNativeViewport: () => true,
     inputSuppressed: () => false, forEachTextarea: () => {}, cursorCellWidth: () => 18,
-    readClipboardText: () => Phone.readClipboard(),
     clipboardPasteTarget: () => text => {
         if (!text || text.length > 100000) return false;
         Phone.paste(text);
         return true;
     },
-    normalFloatingKeyboardMode: () => embedded ? undefined : floating,
-    toggleNormalFloatingKeyboard: () => setFloating(!floating),
+    normalFloatingKeyboardMode: () => floating,
     jsArg: v => JSON.stringify(String(v ?? '')),
     t: (key, vars) => i18n.t(key, vars), tHtml: (key, vars) => i18n.tHtml(key, vars),
 });
@@ -5398,9 +3685,7 @@ kb.syncLibraryEditorViewport = insets => {
     }
     return open;
 };
-window.refreshClipboard = () => {
-    kb._renderClipboardHistory();
-};
+window.refreshClipboard = () => kb._renderClipboardHistory();
 window.resetKeys = () => {
     releaseWin();
     dropVoiceKey();
@@ -5431,7 +3716,6 @@ new MutationObserver(report).observe(dock, {attributes:true, subtree:true, child
             'toggle-snippet-panel': () => kb.toggleSnippetPanel(),
             'toggle-clipboard-panel': () => kb.toggleClipboardPanel(),
             'toggle-settings-panel': () => kb.toggleSettingsPanel(),
-            'toggle-symbol-layer': () => kb.toggleSymbolLayer(),
             'set-lp-delay': (el) => kb.setLpDelay(Number(el.getAttribute('data-arg-ms'))),
             'set-scrub-speed': (el) => kb.setScrubGain(Number(el.getAttribute('data-arg-scale'))),
             'set-scrub-slop': (el) => kb.setSlopGain(Number(el.getAttribute('data-arg-gain'))),
@@ -5472,7 +3756,7 @@ new MutationObserver(report).observe(dock, {attributes:true, subtree:true, child
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'
     + '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
 const STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
-const micKeys = [...document.querySelectorAll('.kb-mic')], voiceBar = byId('voiceBar'), drop = document.createElement('div');
+const mic = byId('mic'), voiceBar = byId('voiceBar'), drop = document.createElement('div');
 drop.id = 'voiceDrop';
 drop.hidden = true;
 drop.innerHTML = '<b>✕</b><span>Discard</span>';
@@ -5482,10 +3766,8 @@ function showVoice() {
     const on = voiceState === 'listen', held = !!voicePress?.held;
     voiceBar.hidden = voiceState === 'idle';
     voiceBar.className = voiceState + (held ? ' held' : '');
-    for (const key of micKeys) {
-        key.classList.toggle('listening', on);
-        key.innerHTML = on && voiceLive ? STOP : MIC;
-    }
+    mic.classList.toggle('listening', on);
+    mic.innerHTML = on && voiceLive ? STOP : MIC;
     drop.hidden = !(on && held);
 }
 function voiceSays(text, hint) {
@@ -5497,9 +3779,11 @@ function tickVoice() {
     byId('voiceTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 function drawVoice() {
-    const canvas = byId('voiceWave'), w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
+    const canvas = byId('voiceWave'), w = Math.round(canvas.clientWidth * devicePixelRatio), h = Math.round(canvas.clientHeight * devicePixelRatio);
+    if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
     const pen = canvas.getContext('2d'), step = 5 * devicePixelRatio, count = Math.floor(w / step);
-    pen.fillStyle = getComputedStyle(dock).getPropertyValue('--record');
+    pen.clearRect(0, 0, w, h);
+    pen.fillStyle = '#e5384d';
     for (let i = 0; i < count; i++) {
         const level = voiceLevels[voiceLevels.length - count + i] ?? 0, tall = Math.max(step * .6, level * h);
         pen.globalAlpha = .35 + .65 * i / count;
@@ -5549,45 +3833,43 @@ function dropVoiceKey() {
     voicePress = null;
     showVoice();
 }
-for (const key of micKeys) {
-    key.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-    key.onpointerdown = e => {
-        if (voicePress) return;
-        key.setPointerCapture(e.pointerId);
-        if (voiceState === 'listen') {
-            kb._vibrate(15);
-            return Phone.voice('stop', '');
-        }
-        if (voiceState !== 'idle' && voiceState !== 'note') return;
+mic.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+mic.onpointerdown = e => {
+    if (voicePress) return;
+    mic.setPointerCapture(e.pointerId);
+    if (voiceState === 'listen') {
         kb._vibrate(15);
-        Phone.voice('start', language);
-        const press = voicePress = { id: e.pointerId, held: false };
-        press.timer = setTimeout(() => {
-            press.held = true;
-            const r = key.getBoundingClientRect(), d = dock.getBoundingClientRect();
-            drop.style.left = Math.min(r.left + r.width / 2 - 42, d.right - 90) - d.left + 'px';
-            drop.style.top = r.bottom + 14 - d.top + 'px';
-            drop.classList.remove('over');
-            showVoice();
-        }, 300);
-    };
-    key.onpointermove = e => {
-        if (voicePress?.id !== e.pointerId || !voicePress.held) return;
-        const over = overDrop(e);
-        if (over !== drop.classList.contains('over')) kb._vibrate(15);
-        drop.classList.toggle('over', over);
-    };
-    key.onpointerup = e => {
-        if (voicePress?.id !== e.pointerId) return;
-        Phone.voice(!voicePress.held ? 'free' : overDrop(e) ? 'cancel' : 'stop', '');
-        dropVoiceKey();
-    };
-    key.onpointercancel = e => {
-        if (voicePress?.id !== e.pointerId) return;
-        Phone.voice('cancel', '');
-        dropVoiceKey();
-    };
-}
+        return Phone.voice('stop', '');
+    }
+    if (voiceState !== 'idle' && voiceState !== 'note') return;
+    kb._vibrate(15);
+    Phone.voice('start', language);
+    const press = voicePress = { id: e.pointerId, held: false };
+    press.timer = setTimeout(() => {
+        press.held = true;
+        const r = mic.getBoundingClientRect(), d = dock.getBoundingClientRect();
+        drop.style.left = Math.min(r.left + r.width / 2 - 42, d.right - 90) - d.left + 'px';
+        drop.style.top = r.bottom + 14 - d.top + 'px';
+        drop.classList.remove('over');
+        showVoice();
+    }, 300);
+};
+mic.onpointermove = e => {
+    if (voicePress?.id !== e.pointerId || !voicePress.held) return;
+    const over = overDrop(e);
+    if (over !== drop.classList.contains('over')) kb._vibrate(15);
+    drop.classList.toggle('over', over);
+};
+mic.onpointerup = e => {
+    if (voicePress?.id !== e.pointerId) return;
+    Phone.voice(!voicePress.held ? 'free' : overDrop(e) ? 'cancel' : 'stop', '');
+    dropVoiceKey();
+};
+mic.onpointercancel = e => {
+    if (voicePress?.id !== e.pointerId) return;
+    Phone.voice('cancel', '');
+    dropVoiceKey();
+};
 showVoice();
 
 window.app = kb;
@@ -5597,9 +3879,9 @@ renderLetters();
 arrange();
 // The app's own pages have changed a setting.
 window.reloadSettings = () => {
+    store.known.clear();
     kb._restoreTunables();
     kb._syncSegUi();
-    kb._flickEnabled = byId('setFlick').checked = store.getItem('terminal_kb_flick') !== '0';
     const before = language + languages + dock.classList.contains('numbers');
     readLanguages();
     if (before !== language + languages + numberRow()) renderLetters();

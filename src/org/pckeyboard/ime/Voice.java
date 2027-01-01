@@ -22,9 +22,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigInteger;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.concurrent.ScheduledFuture;
@@ -56,7 +59,6 @@ final class Voice {
     private static final int RATE = 16000, CHUNK = RATE / 10;
     private static final long SILENCE = 30000, KEEP = 120;  // ms until a forgotten microphone goes off; s until the model leaves the memory
 
-    private static native int version();
     private static native long load(String model, String vad) throws IOException;
     private static native void unload(long models);
     private static native long begin(long models, String language) throws IOException;
@@ -100,7 +102,6 @@ final class Voice {
         folder = new File(context.getFilesDir(), "voice");
         audio = context.getSystemService(AudioManager.class);
         if (engine == null) {
-            System.loadLibrary("voice");
             engine = new ScheduledThreadPoolExecutor(1, work -> new Thread(work, "voice"));
             engine.setRemoveOnCancelPolicy(true);
         }
@@ -124,6 +125,7 @@ final class Voice {
             if (unloading != null) unloading.cancel(false);
             if (now.dropped) return;
             try {
+                System.loadLibrary("voice");  // again and again is allowed and costs nothing
                 if (models == 0) models = load(new File(folder, MODEL).getPath(), new File(folder, VAD).getPath());
                 now.session = begin(models, now.language);
             } catch (IOException error) {
@@ -173,9 +175,7 @@ final class Voice {
 
     private void fail(Take of, int why) {
         if (take != of) return;
-        of.dropped = true;
-        of.recording = false;
-        done();
+        cancel();
         note(why);
     }
 
@@ -365,11 +365,9 @@ final class Voice {
                     main.post(() -> { if (download != null) show("load", "part", done); });
                 }
             }
-            StringBuilder hex = new StringBuilder();
-            for (byte b : digest.digest()) hex.append(String.format("%02x", b));
-            if (!hex.toString().equals(sum)) throw new IOException("not the file that was expected");
-            try (InputStream in = new GZIPInputStream(new FileInputStream(packed), 65536); OutputStream out = new FileOutputStream(unpacked)) {
-                for (int n; (n = in.read(part)) >= 0; ) out.write(part, 0, n);
+            if (!String.format("%064x", new BigInteger(1, digest.digest())).equals(sum)) throw new IOException("not the file that was expected");
+            try (InputStream in = new GZIPInputStream(new FileInputStream(packed), 65536)) {
+                Files.copy(in, unpacked.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
             if (!unpacked.renameTo(new File(folder, name))) throw new IOException();
         } finally {

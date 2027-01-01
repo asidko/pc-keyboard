@@ -41,9 +41,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -103,18 +103,23 @@ public final class KeyboardService extends InputMethodService {
         if (running != null) running.voice.fetch();
     }
 
+    /** Empty if there is no text or too much of it. */
+    private static String textOf(ClipData data) {
+        CharSequence text = data == null || data.getItemCount() == 0 ? null : data.getItemAt(0).getText();
+        return text == null || text.length() > LONGEST ? "" : text.toString();
+    }
+
     private void noteClip() {
         ClipData data = clipboard.getPrimaryClip();
-        if (data == null || data.getItemCount() == 0) return;
+        if (data == null) return;
         ClipDescription about = data.getDescription();
         synchronized (clips) {
             if (about.getTimestamp() == clipSeen) return;
             clipSeen = about.getTimestamp();
             // Password managers mark what they copy. The name is ClipDescription.EXTRA_IS_SENSITIVE, from Android 13 on.
             if (about.getExtras() != null && about.getExtras().getBoolean("android.content.extra.IS_SENSITIVE")) return;
-            CharSequence item = data.getItemAt(0).getText();
-            if (item == null || item.length() > LONGEST || item.toString().trim().isEmpty()) return;
-            String text = item.toString();
+            String text = textOf(data);
+            if (text.trim().isEmpty()) return;
             clips.removeIf(clip -> clip[0].equals(text));
             clips.add(0, new Object[] {text, System.currentTimeMillis()});
             if (clips.size() > CLIPS) clips.remove(CLIPS);
@@ -145,7 +150,11 @@ public final class KeyboardService extends InputMethodService {
     private void load() {
         String page;
         try (InputStream in = getResources().openRawResource(R.raw.omta)) {
-            page = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            // InputStream.readAllBytes is only there from Android 13 on.
+            ByteArrayOutputStream all = new ByteArrayOutputStream(1 << 18);
+            byte[] part = new byte[1 << 16];
+            for (int n; (n = in.read(part)) >= 0; ) all.write(part, 0, n);
+            page = all.toString("UTF-8");
         } catch (IOException error) {
             throw new IllegalStateException(error);
         }
@@ -154,7 +163,6 @@ public final class KeyboardService extends InputMethodService {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
-        settings.setDomStorageEnabled(true);
         settings.setJavaScriptEnabled(true);
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
@@ -286,7 +294,8 @@ public final class KeyboardService extends InputMethodService {
 
     // ---- Keys ----
 
-    private void press(int vk, int mask) {
+    /** More than once only for the arrows of a swipe. */
+    private void press(int vk, int mask, int times) {
         InputConnection to = getCurrentInputConnection();
         EditorInfo field = getCurrentInputEditorInfo();
         if (to == null || field == null) return;
@@ -305,9 +314,9 @@ public final class KeyboardService extends InputMethodService {
             return;
         }
         // At the end of the text Android would move on to another field and the keyboard would go. Web pages handle arrows themselves.
-        if (plain && mask == 0 && (vk == 37 || vk == 39) && !isWeb(field.inputType) && atEnd(to, vk == 37)) return;
+        if (plain && mask == 0 && (vk == 37 || vk == 39) && !isWeb(field.inputType)) times = room(to, vk == 37, times);
         int code = Keys.android(vk);
-        if (code != 0) Keys.stroke(to, code, mask);
+        if (code != 0) for (int i = 0; i < times; i++) Keys.stroke(to, code, mask);
     }
 
     private static boolean isWeb(int type) {
@@ -316,11 +325,12 @@ public final class KeyboardService extends InputMethodService {
             || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS;
     }
 
-    private static boolean atEnd(InputConnection to, boolean left) {
+    /** How many of these steps stay in the text. */
+    private static int room(InputConnection to, boolean left, int steps) {
         CharSequence selected = to.getSelectedText(0);
-        if (selected != null && selected.length() > 0) return false;
-        CharSequence rest = left ? to.getTextBeforeCursor(1, 0) : to.getTextAfterCursor(1, 0);
-        return rest != null && rest.length() == 0;
+        if (selected != null && selected.length() > 0) return steps;
+        CharSequence rest = left ? to.getTextBeforeCursor(steps, 0) : to.getTextAfterCursor(steps, 0);
+        return rest == null ? steps : Math.min(steps, rest.length());
     }
 
     private void write(String text) {
@@ -361,7 +371,6 @@ public final class KeyboardService extends InputMethodService {
             active(() -> startActivity(new Intent(KeyboardService.this, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
         }
 
-        @JavascriptInterface public boolean embedded() { return false; }
         /** Is this a password? */
         @JavascriptInterface public boolean secret() { return secret; }
         /** What a key writes, for the editors in the page. */
@@ -383,9 +392,9 @@ public final class KeyboardService extends InputMethodService {
             });
         }
 
-        @JavascriptInterface public void press(int vk, int mask) {
-            if (vk < 1 || vk > 254 || mask < 0 || mask > 15) return;
-            active(() -> KeyboardService.this.press(vk, mask));
+        @JavascriptInterface public void press(int vk, int mask, int times) {
+            if (vk < 1 || vk > 254 || mask < 0 || mask > 15 || times < 1 || times > 100) return;
+            active(() -> KeyboardService.this.press(vk, mask, times));
         }
 
         @JavascriptInterface public void text(String text) {
@@ -396,10 +405,7 @@ public final class KeyboardService extends InputMethodService {
         @JavascriptInterface public void paste(String text) { text(text); }
 
         @JavascriptInterface public String readClipboard() {
-            ClipData data = clipboard.getPrimaryClip();
-            if (data == null || data.getItemCount() == 0) return "";
-            CharSequence text = data.getItemAt(0).getText();
-            return text == null || text.length() > LONGEST ? "" : text.toString();
+            return textOf(clipboard.getPrimaryClip());
         }
 
         /** All that was copied lately, as [{text, at}]. */
@@ -436,8 +442,6 @@ public final class KeyboardService extends InputMethodService {
                 }
             });
         }
-
-        @JavascriptInterface public void hide() { active(() -> requestHideSelf(0)); }
 
         @JavascriptInterface public void ime() {
             active(() -> {
