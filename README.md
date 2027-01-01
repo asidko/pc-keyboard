@@ -11,37 +11,40 @@
 [![Licence: GPL v3](https://img.shields.io/badge/Licence-GPL_v3-blue?style=for-the-badge)](LICENSE)
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#use">Use</a> · <a href="#what-does-not-work">Limits</a> · <a href="#privacy">Privacy</a> · <a href="#build-from-source">Build</a> · <a href="#credits-and-licences">Credits</a>
+  <a href="#install">Install</a> &middot; <a href="#use">Use</a> &middot; <a href="#what-does-not-work">Limits</a> &middot; <a href="#privacy">Privacy</a> &middot; <a href="#build-from-source">Build</a> &middot; <a href="#credits-and-licences">Credits</a>
 </p>
 
-A PC's keyboard for Android tablets and phones: Esc, Tab, Ctrl, Alt, Win, arrows, Home/End, F1 to F12, and shortcuts such as Ctrl+C in every app
-that understands them. It types English, Russian and Ukrainian, and writes what you say in these languages: the speech is recognised on the device
-itself with Telegram's [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR).
+An Android keyboard with Esc, Tab, Ctrl, Alt, Win, arrows and F1 to F12, for terminals, remote desktops and code editors. Type in English, Russian or
+Ukrainian, or speak: [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), Telegram's speech recognition, turns your words into text on the
+device itself.
 
-## What's new in v0.1.0
+## What's new in v1.0.0
 
-The first version:
+The first release:
 
-- **PC keys** above the letters, as a block or as one line that scrolls.
-- **Three languages** laid out as in Gboard: English, Russian and Ukrainian.
-- **Voice typing** on the device with TinyASR.
+- **PC keys** above the letters: Esc, Tab, Ctrl, Alt, Win, arrows and F1 to F12.
+- **Shortcuts** such as Ctrl+C in every app that understands them.
+- **Voice typing** with Telegram's [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), which turns speech into text on the device.
+- **English, Russian and Ukrainian**, to type and to speak.
 - **Clipboard** with the last 30 texts you copied, and your own snippets.
 
 ## Why
 
-Most Android keyboards have no Esc, Ctrl or arrows. In a terminal, a remote desktop or a code editor you miss them all the time. PC Keyboard
-adds them and keeps the letters and symbols where Gboard has them, so you do not have to learn a new layout.
+Android keyboards usually have no Esc, Ctrl or Alt, and you miss them whenever an app expects a real keyboard. PC Keyboard adds them to letters and
+symbol pages that are laid out as in Gboard.
 
 ## Install
 
-You need Android 11 or newer on an **arm64** device.
+You need Android 11 or newer on an **arm64** device, as most phones and tablets are, and an up-to-date *Android System WebView*: if the keys look
+wrong or do not come up, update it in the Play Store.
 
-1. Download `PC-Keyboard.apk` from the [latest release](https://github.com/asidko/pc-keyboard/releases/latest).
-2. Open it, and allow your browser or file manager to install unknown apps if Android asks.
-3. Open the app *PC Keyboard* and tap **Switch on PC Keyboard**, then turn it on in Android's list.
-4. Back in the app tap **Use PC Keyboard** and choose it. The field at the bottom is there to try it.
+1. Download `PC-Keyboard.apk` from the [latest release](https://github.com/asidko/pc-keyboard/releases/latest) and open it.
+2. If Android asks, allow your browser or file manager to install unknown apps, and let Play Protect scan the app.
+3. Open *PC Keyboard*, tap **Switch on PC Keyboard** and turn it on in the list. Android warns, as for every keyboard you add, that it may collect all
+   you type, even passwords. This one does not: see [Privacy](#privacy).
+4. Back in the app, tap **Use PC Keyboard** and choose it.
 
-Voice typing downloads its speech model (35 MB) when you first tap the microphone. After that it works without the internet.
+To go back to your old keyboard, tap the keyboard icon at the very bottom of the screen.
 
 ## Use
 
@@ -49,56 +52,42 @@ Voice typing downloads its speech model (35 MB) when you first tap the microphon
   <img src="docs/screenshots/features.png" alt="Four views: voice typing with an example text, the grid of shortcuts that opens when Ctrl is held, the Ukrainian layout in the light theme, and the Russian layout in the dark theme.">
 </p>
 
-**PC keys**
-- **Ctrl, Alt, Shift, Win** wait for the next key. Shift twice locks capitals. Hold Ctrl, Alt, Tab or Win for a grid of shortcuts.
-- **F1 to F12** are in the line that scrolls: choose it under ⚙, *PC keys*.
-- With a Cyrillic layout shortcuts go by the place of the key: Ctrl with С is Ctrl+C.
-
-**Letters and symbols**
-- Swipe up on a letter for its symbol, down for a capital, left or right to move the cursor. Hold for more.
-- Joined letters, as in Gboard: hold і for ї, г for ґ, ь for ' (Ukrainian), е for ё, ь for ъ (Russian).
-- **?123** shows two pages of symbols; `=\<` turns the page. Hold a symbol for its relatives. A space or Enter after a symbol brings the letters
-  back, as does **ABC**. Hold ?123, or tap **12/34**, for a number pad.
-
-**Languages**
-- Tap the **globe** to go between English and Russian or Ukrainian, whichever was used last. Hold it to change between these two.
-- With only one of the two switched on, holding it opens another keyboard. With a single language a tap does.
-
-**Voice**
-- Tap the **microphone** to speak in the language of the keys, and tap again to end. Or hold it while you speak. Slide down to the square to discard.
-- After a tap each sentence is written when it is complete, and 30 silent seconds end it.
-
-**Settings**
-- **⚙** has the theme, number row, floating or docked, transparency, height, *space between keys* (more of it if you often hit a neighbouring letter)
-  and the PC keys as a block or one line. *All settings* opens the app.
+- **Ctrl, Alt, Shift, Win**: tap one, then the next key. Hold Ctrl, Alt, Tab or Win and slide to a shortcut. Ctrl+C works in Russian and Ukrainian, too.
+- **F1 to F12**: under ⚙ set *PC keys* to *One line*.
+- **Swipe a letter** up for its symbol or number, down for the capital, sideways to move the cursor.
+- **Hold a letter** for more: е has ё and ь has ъ; in Ukrainian і has ї, г has ґ and ь the apostrophe.
+- **Hold ?123** for a number pad.
+- **Globe**: tap it to go between English and Cyrillic, hold it to change between Russian and Ukrainian.
+- **Microphone**: tap it and speak in the language of the keys, until you tap again or are silent for 30 seconds. Or hold it while you speak. The first
+  tap downloads the speech model (35 MB); after that it works offline.
+- **Clipboard**: tap it for what you copied, hold it for snippets: text that one tap types, with Esc, Tab and Enter, too.
+- **⚙**: theme, height, transparency, number row, languages, a keyboard that floats over the app, and more *Space between keys* if you often hit the
+  wrong letter.
 
 ## What does not work
 
-- Android gives a keyboard app's keys only to the app in front. Win+E, Alt+Tab and the like do nothing by themselves; Esc and the F keys do only
-  what the app makes of them.
-- Keys are pressed and released at once; a key cannot be held down for a game.
-- There is no voice typing in password fields.
-- This is an early version. Not every key has been tested on a real device yet.
+- No word suggestions, autocorrect, swipe typing or emoji.
+- Only the app in front gets the keys: Win+E or Alt+Tab do nothing by themselves.
+- A key cannot be held down for a game.
+- No voice typing in password fields.
+- Not every key has been tested on a real device yet.
 
 ## How it compares
 
-- **[Gboard](https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin)** has far more languages, and suggests and corrects
-  words. PC Keyboard does not. If you do not miss the PC keys, Gboard is the better choice.
-- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)** has Esc, Ctrl and arrows, too, mostly behind swipes to the corners of the
-  keys, and more layouts. PC Keyboard gives them keys of their own and has voice typing built in.
+- **[Gboard](https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin)** has suggestions, autocorrect, emoji and far more
+  languages. If you do not miss the PC keys, it is the better choice.
+- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)** has Ctrl, too, and far more layouts. Its Esc, Tab and arrows are swipes on
+  other keys, and its voice typing needs another app.
 
 ## Privacy
 
-Nothing typed or said is stored, logged or sent. Speech is recognised on the device.
+What you type and say is not stored, logged or sent. There are no ads and no analytics.
 
-| Permission | Why |
-| --- | --- |
-| Microphone | Voice typing, only while you use it |
-| Internet | One download, when you first tap the microphone: the speech model, 35 MB, from Telegram's page at Hugging Face. The app checks that it is the right file. The keys themselves cannot reach the network |
-| Vibration | Long presses and swipes, if you want it |
-
-What was copied (the last 30 texts, except what password managers mark as secret) stays in memory until Android ends the keyboard. Snippets and
-settings, which you make yourself, are stored in the app.
+- **Stored on the device**: only your settings, snippets and the speech model.
+- **Copied texts** stay in memory until Android closes the app. What password managers mark as secret is left out.
+- **Microphone**: only while you use voice typing.
+- **Internet**: only to download the speech model, from Telegram's page on Hugging Face. The keys themselves cannot reach the network.
+- **Vibration**: you can switch it off.
 
 ## Build from source
 
@@ -113,23 +102,25 @@ On Linux: `bash build.sh`. [CONTRIBUTING.md](CONTRIBUTING.md) lists what has to 
 
 ## About the code
 
-PC Keyboard is made with plain Java, one web page for the keys and Android's own tools, with no heavy frameworks on top. The only big part inside is
-the TinyASR library, which turns speech into text. The whole app is about 1 MB.
+PC Keyboard is made with plain Java, one web page for the keys and [tinyasr](https://github.com/dkaraush/tinyasr), a small library that runs the
+speech model, with no heavy frameworks on top. The whole app is about 1 MB.
 
 ## Contributing
 
 [Bug reports](https://github.com/asidko/pc-keyboard/issues/new?template=bug_report.md) and pull requests are welcome, and good changes will gladly be
-merged. Reports from other devices are especially useful. See [CONTRIBUTING.md](CONTRIBUTING.md).
+merged. Reports from other devices help most. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Related
 
-- TG Saver 🔖 — share anything straight to your Telegram Saved Messages. <https://github.com/asidko/tgsaver>
-- SSH Saver — share anything on Android straight to your own SSH machine. <https://github.com/asidko/sshsaver>
+- [TG Saver](https://github.com/asidko/tgsaver): share anything straight to your Telegram Saved Messages.
+- [SSH Saver](https://github.com/asidko/sshsaver): share anything straight to your own SSH machine.
 
 ## Credits and licences
 
-**Based on the Oh My Term keyboard, from [PocketNT](https://github.com/everettjf/PocketNT)** (revision fab43f1c, GPL v3). This is a changed version and
-not made, checked or supported by the authors of PocketNT or Oh My Term.
+**Based on the Oh My Term keyboard, from [PocketNT](https://github.com/everettjf/PocketNT)** (revision fab43f1c): GPL v3, with
+[additional terms](https://github.com/everettjf/PocketNT/blob/fab43f1c/ADDITIONAL-TERMS.md) for PocketNT's name and icon. The keyboard's author
+[contributed it](https://github.com/everettjf/PocketNT/pull/531) under that licence. This is a changed version, not made, checked or supported by the
+authors of either.
 
 - [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), the speech model by Telegram, and [tinyasr](https://github.com/dkaraush/tinyasr), the
   library that runs it: Apache License 2.0

@@ -18,6 +18,8 @@ labels: bug
 - Device:
 - Android version:
 - App you typed in:
-- Language of the keys, portrait or landscape, docked or floating:
+- Language of the keys:
+- Portrait or landscape, docked or floating:
+- PC keys as a block or in one line:
 
 <!-- Check screenshots for private messages and passwords. -->
