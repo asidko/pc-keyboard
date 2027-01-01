@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # This image has the SDK platform, the build-tools, the NDK, Java 21 and rustup that are used here.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint scripts
+        run: |
+          shellcheck build.sh install.sh native/build.sh
+          python3 -m py_compile test/*.py
+      - name: Set up Android tools, Java and Rust
+        run: |
+          echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          cd native && rustup toolchain install
+      - name: Build the app and the test app
+        run: |
+          bash build.sh
+          bash build.sh test
+      - name: Check the APK
+        run: bash .github/check-apk.sh PC-Keyboard.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PC-Keyboard-unreleased
+          path: PC-Keyboard.apk
+          if-no-files-found: error
+          retention-days: 14

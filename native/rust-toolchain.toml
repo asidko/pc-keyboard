@@ -1,0 +1,5 @@
+# For rustup, which builds on Linux. Termux has its own rust and does not read this.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+targets = ["aarch64-linux-android"]

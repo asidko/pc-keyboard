@@ -4,3 +4,5 @@ out/
 *.keystore
 *.idsig
 __pycache__/
+*.jks
+SHA256SUMS
