@@ -3204,6 +3204,7 @@ function readLanguages() {
     languages = on.length ? on : ['en'];
     const last = store.getItem('language');
     language = languages.includes(last) ? last : languages[0];
+    if (language !== 'en') store.setItem('cyrillic', language);
 }
 readLanguages();
 const numberRow = () => store.getItem('numbers') !== '0';
@@ -3217,7 +3218,7 @@ function renderLetters() {
 }
 // Russian and Ukrainian are one group. The globe goes between English and the one of them that is in use; holding it takes the other one.
 function inGroup() {
-    const group = languages.filter(name => name !== 'en'), last = language === 'en' ? store.getItem('cyrillic') : language;
+    const group = languages.filter(name => name !== 'en'), last = store.getItem('cyrillic');
     return { group, now: group.includes(last) ? last : group[0] };
 }
 function otherInGroup() {
