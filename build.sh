@@ -31,7 +31,7 @@ d8 --release --min-api 30 --lib "$JAR" --output "$O/dex" $(find "$O/classes" -na
 if [ $S = . ]; then
     # The speech library, unpacked in the APK: Android maps it from there. native/build.sh makes it, once.
     [ out/native/lib/arm64-v8a/libvoice.so -nt native/voice.c ] || bash native/build.sh
-    mkdir -p "$O/more/assets"; cp native/tinyasr/LICENSE "$O/more/assets/tinyasr-LICENSE.txt"; cp -R out/native/lib "$O/more/"
+    mkdir -p "$O/more/assets"; cp LICENSE "$O/more/assets/LICENSE.txt"; cp native/tinyasr/LICENSE "$O/more/assets/tinyasr-LICENSE.txt"; cp -R out/native/lib "$O/more/"
     (cd "$O/more" && zip -q -X -0 -r ../base.apk lib assets)
 fi
 zipalign -f -P 16 4 "$O/base.apk" "$O/aligned.apk"
