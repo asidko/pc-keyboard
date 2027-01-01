@@ -216,7 +216,7 @@ svg[stroke="currentColor"] {
         #softKeyboard {
             /* Preserve the saved dock height (two 30px rows plus four configured rows).
                Each control row gets an eighth, the four typing rows share the rest. */
-            --rows-height: calc(60px + 4 * min(var(--kb-configured-row-height, 38px), max(21px, (100dvh - 128px) / 4)));
+            --rows-height: calc(60px + 4 * min(var(--kb-configured-row-height, 38px), max(21px, (100vh - 128px) / 4)));
             --soft-key-height: clamp(23px, calc(var(--rows-height) / 8), 28px);
             --kb-expanded-key-height: calc((var(--rows-height) - 2 * var(--soft-key-height)) / 4);
             display: none;
@@ -429,7 +429,7 @@ svg[stroke="currentColor"] {
             bottom: 0; left: 0; right: 0;
             background: var(--omt-surface);
             border-top: 2px solid var(--omt-accent);
-            max-height: 80dvh;
+            max-height: 80vh;
             z-index: 100;
             flex-direction: column;
             user-select: none;
@@ -560,7 +560,7 @@ svg[stroke="currentColor"] {
             box-sizing: border-box;
             width: min(440px, calc(100% - 32px));
             max-width: var(--kb-editor-width, 100%);
-            max-height: var(--kb-editor-height, 90dvh);
+            max-height: var(--kb-editor-height, 90vh);
             overflow-y: auto;
             padding: 16px;
             border: 1px solid var(--omt-border);
@@ -930,8 +930,8 @@ body.theme-light {
 #dock .floating-keyboard-close { right:21px; }
 .floating-keyboard { bottom:auto; right:auto; }
 .floating-keyboard-control { color:var(--omt-text); background:var(--omt-surface); border:0; border-radius:4px; }
-#kbSettingsPanel { max-height:min(80dvh,530px); }
-.floating-keyboard #kbSettingsPanel,#kbLibraryPanel { max-height:min(80dvh,100%); }
+#kbSettingsPanel { max-height:min(80vh,530px); }
+.floating-keyboard #kbSettingsPanel,#kbLibraryPanel { max-height:min(80vh,100%); }
 
 </style>
 </head>
@@ -1362,13 +1362,13 @@ const OMT_I18N_DICTIONARIES = {"common": {"settings": {"en": "Settings", "zh": "
   "softkey_opt_near": {"en": "Near", "zh": "短"},
   "softkey_opt_far": {"en": "Far", "zh": "长"},
   "softkey_gesture_title": {"en": "Gestures", "zh": "手势说明"},
-  "softkey_gesture_up": {"en": "↑ Flick up: type the small hint char (digit/symbol)", "zh": "↑ 上滑：输入键面上方的小字（数字/符号）"},
+  "softkey_gesture_up": {"en": "↑ Flick up: type its digit or symbol", "zh": "↑ 上滑：输入对应的数字或符号"},
   "softkey_gesture_down": {"en": "↓ Flick down: type the uppercase letter", "zh": "↓ 下滑：输入对应的大写字母"},
   "softkey_gesture_lr": {"en": "← → Swipe sideways: cursor follows your finger (light slide = 1–2 cells)", "zh": "← → 左右滑：光标跟手（轻滑 1~2 格，长滑连走）"},
   "softkey_gesture_hold": {"en": "Long-press: candidates (letter) / combos (Ctrl) — drag away to cancel", "zh": "长按字母：候选 · 长按 Ctrl：组合键 · 拖远取消"},
   "softkey_popup_cancel": {"en": "Release to cancel", "zh": "松手取消发送"},
   "softkey_gesture_shift": {"en": "Shift: tap = one-shot · hold = Caps lock", "zh": "Shift：单击一次性大写 · 长按锁定 Caps"},
-  "softkey_gesture_hint": {"en": "Symbol-layer keys: long-press shows the keystrokes", "zh": "符号层按键：长按显示上屏序列"},
+  "softkey_gesture_hint": {"en": "Long-press a symbol: related symbols", "zh": "长按符号：相关符号"},
   "kb_floating_mode": {"en": "Floating mode", "zh": "悬浮模式"},
   "kb_dock_keyboard": {"en": "Dock keyboard", "zh": "停靠键盘"},
   "vim_hl_off": {"en": "Hl Off", "zh": "高亮Off"},
@@ -2802,7 +2802,7 @@ class SoftKeyboard {
         for (const button of library.querySelectorAll('[data-kb-snippet-action]')) button.hidden = clipboard;
         document.getElementById('kbClipboardTab').setAttribute('aria-selected', String(clipboard));
         document.getElementById('kbSnippetTab').setAttribute('aria-selected', String(!clipboard));
-        this._libraryEscape ||= this.host.registerPopupEscape?.(library, () => this._closeLibraryPanel());
+        this._libraryEscape = this._libraryEscape || this.host.registerPopupEscape?.(library, () => this._closeLibraryPanel());
         if (clipboard) {
             this._renderClipboardHistory();
         } else {
