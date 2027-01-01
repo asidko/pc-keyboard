@@ -190,6 +190,7 @@ public final class SettingsActivity extends Activity {
 
         private void preferences(PreferenceScreen list) {
             PreferenceGroup layout = category(list, R.string.layout);
+            toggle(layout, "numbers", R.string.numbers, true);
             choice(layout, "controls", R.string.controls, "block", new String[] {"block", "line"},
                 new String[] {getString(R.string.controls_block), getString(R.string.controls_line)});
             slider(layout, "gap", R.string.gap, getString(R.string.gap_help), 2, 12, 1, 2);

@@ -3,7 +3,7 @@
     <string name="app_name">PC Keyboard</string>
     <string name="subtype">English, Русский, Українська</string>
     <string name="credit">Based on the Oh My Term keyboard, from PocketNT.\nFree software under the GNU GPL, version 3, without any warranty.</string>
-    <string name="help">Ctrl, Alt, Shift and Win wait for the next key. Tap Shift twice to lock capitals. Hold Ctrl, Alt, Tab or Win for a grid of shortcuts: slide towards one, or far away to cancel. Hold Symbols for numbers. Tap the globe for the next language, hold it for another keyboard.</string>
+    <string name="help">Ctrl, Alt, Shift and Win wait for the next key. Tap Shift twice to lock capitals. Hold Ctrl, Alt, Tab or Win for a grid of shortcuts: slide towards one, or far away to cancel. Hold ?123 for a number pad. Tap the globe to go between English and Russian or Ukrainian, hold it to change between these two.</string>
     <string name="private_note">Nothing you type is stored or sent. This app has no access to the network.</string>
     <string name="source">PocketNT</string>
     <string name="close">Close</string>
@@ -19,12 +19,13 @@
     <string name="choose_more">Choose it as the current keyboard</string>
 
     <string name="languages">Languages</string>
-    <string name="languages_help">Tap the globe key for the next language, hold it for another keyboard. With one language a tap changes the keyboard.</string>
+    <string name="languages_help">Tap the globe to go between English and Russian or Ukrainian, whichever you used last. Hold it to change between Russian and Ukrainian. The keyboard icon at the very bottom of the screen opens the other keyboards.</string>
     <string name="languages_one">At least one language stays on</string>
 
     <string name="preferences">Preferences</string>
     <string name="preferences_more">Layout, spacing, size, key press</string>
     <string name="layout">Layout</string>
+    <string name="numbers">Number row</string>
     <string name="controls">PC keys</string>
     <string name="controls_block">Key block</string>
     <string name="controls_line">One line that scrolls</string>

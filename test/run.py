@@ -31,11 +31,11 @@ def typing():
     check('Tab', last(after(lambda: p.key('Tab'))), 'QwE3 \\n\\t')
     x, y = p.at('.kb-letters .kb-icon', '⌫')
     check('hold Backspace: repeats', last(after(lambda: swipe(x, y, x, y, 1500))), '')
-    p.key('123'); time.sleep(.2)
+    p.key('?123'); p.key('.kb-pad'); time.sleep(.2)
     def digits():
         for k in '1234567890': p.key('.kb-numpad .kb-key', k)
     check('digits', last(after(digits)), '1234567890')
-    p.key('.kb-numpad-back'); p.key('Sym'); time.sleep(.2); shot(out + '/portrait-sym.png')
+    p.key('.kb-numpad-back'); p.key('?123'); time.sleep(.2); shot(out + '/portrait-sym.png')
     def page(keys):
         for k in keys: p.key('#signLayer .kb-sign', k)
     first, second = '1234567890@#$_&-+()/*"\':;!?,.', '~`|•√π÷×§∆£¢€¥^°={}\\%©®™✓[]<>'
@@ -70,12 +70,12 @@ def typing():
     p.set(gap='2', languages='en,ru,uk')
     after(lambda: chord('a')); after(lambda: p.key('.kb-letters .kb-icon', '⌫'))
     for lang, rows in (('ru', 'йцукенгшщзхфывапролджэячсмитьбю'), ('uk', 'йцукенгшщзхфівапролджєячсмитьбю')):
-        p.key('[aria-label="Android keyboard"]'); time.sleep(.3); shot(out + f'/portrait-{lang}.png'); log(True)
+        x, y = p.at('.kb-language'); swipe(x, y, x, y, 40 if lang == 'ru' else 700); time.sleep(.3); shot(out + f'/portrait-{lang}.png'); log(True)
         for k in rows: p.letter(k)
         time.sleep(.4); check('letters ' + lang, last(log()), rows)
         check('Ctrl+A on its place ' + lang, last(after(lambda: chord('ф')), 'sel '), '0 ' + str(len(rows)))
         after(lambda: p.key('.kb-letters .kb-icon', '⌫'))
-    p.key('[aria-label="Android keyboard"]'); time.sleep(.3)
+    p.key('.kb-language'); time.sleep(.3)
     p.key('⚙'); time.sleep(.4); shot(out + '/panel.png'); p.key('#kbSettingsPanel button', 'Close')
     p.close()
 

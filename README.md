@@ -14,13 +14,14 @@ not made, checked or supported by the authors of PocketNT or Oh My Term.
 ## Use
 
 - **Ctrl, Alt, Shift, Win** wait for the next key. Shift twice locks capitals. Hold Ctrl, Alt, Tab or Win for a grid of shortcuts.
-- **Sym** shows two pages of symbols where Gboard has them; `=\<` turns the page. Hold a symbol for its relatives. A space or Enter after a symbol
-  brings the letters back, as does **ABC**. Hold Sym, or tap **123**, for numbers.
-- **Globe**: next language (English, Russian, Ukrainian). Hold it for another keyboard. With one language a tap does that.
+- **?123** shows two pages of symbols where Gboard has them; `=\<` turns the page. Hold a symbol for its relatives. A space or Enter after a symbol
+  brings the letters back, as does **ABC**. Hold ?123, or tap **12/34**, for a number pad.
+- **Globe**, left of the space: a tap goes between English and Russian or Ukrainian, whichever was used last; holding it changes between these
+  two. With only one of them switched on, holding it opens another keyboard, and with a single language a tap does.
 - **Letters**: swipe up for the small character, down for a capital, left or right to move the cursor, hold for more. Joined letters, as in Gboard:
   hold і for ї, г for ґ, ь for ' (Ukrainian), е for ё, ь for ъ (Russian).
 - With a Cyrillic layout shortcuts go by the place of the key: Ctrl with С is Ctrl+C.
-- **⚙**: theme, floating or docked, transparency, height, *space between keys* (more of it if you often hit a neighbouring letter), and *PC keys* as a
+- **⚙**: theme, *number row*, floating or docked, transparency, height, *space between keys* (more of it if you often hit a neighbouring letter), and *PC keys* as a
   block or as one line that scrolls. *All settings* opens the app.
 
 ## What does not work
