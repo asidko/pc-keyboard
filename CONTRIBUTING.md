@@ -15,7 +15,7 @@ Without a key of your own the APK gets a throwaway one. Android does not install
 
 ## Tests
 
-Every push and every release runs `test/emulator.sh` on emulators with Android 12 and 15: it types in a test app, turns the screen, then installs
+Every push and every release runs `test/emulator.sh` on an emulator with Android 12: it types in a test app, turns the screen, then installs
 `PC-Keyboard.apk` itself and types with that. A release is published only if all of it passes.
 
 The whole suite, with every key, runs on a real device: `./build.sh debug`, `./build.sh test`, install both APKs, then
