@@ -21,7 +21,13 @@ aapt2 link -o "$O/base.apk" -I "$JAR" --manifest $S/AndroidManifest.xml --java "
 javac --release 17 -Xlint:-options -nowarn -classpath "$JAR" -d "$O/classes" $(find $S/src "$O/gen" -name '*.java')
 d8 --release --min-api 30 --lib "$JAR" --output "$O/dex" $(find "$O/classes" -name '*.class')
 (cd "$O/dex" && zip -q -X ../base.apk classes.dex)
-zipalign -f -p 4 "$O/base.apk" "$O/aligned.apk"
+if [ $S = . ]; then
+    # The speech library, unpacked in the APK: Android maps it from there. native/build.sh makes it, once.
+    [ out/native/lib/arm64-v8a/libvoice.so -nt native/voice.c ] || native/build.sh
+    mkdir -p "$O/more/assets"; cp native/tinyasr/LICENSE "$O/more/assets/tinyasr-LICENSE.txt"; cp -r out/native/lib "$O/more/"
+    (cd "$O/more" && zip -q -X -0 -r ../base.apk lib assets)
+fi
+zipalign -f -P 16 4 "$O/base.apk" "$O/aligned.apk"
 K=pckeyboard.keystore
 # The key stays here, outside git. Without it Android does not accept an update of the installed app.
 [ -f $K ] || keytool -genkeypair -keystore $K -storepass pckeyboard -alias pckeyboard -keyalg RSA -keysize 3072 -validity 20000 \

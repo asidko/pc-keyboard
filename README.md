@@ -1,7 +1,8 @@
 # PC Keyboard
 
 A PC's keyboard for Android tablets and phones, as an ordinary input method: Esc, Tab, Ctrl, Alt, Win, arrows, Home/End, F1 to F12 and
-shortcuts such as Ctrl+C in every app that understands them.
+shortcuts such as Ctrl+C in every app that understands them. Voice typing in English, Russian and Ukrainian runs on the
+device itself with Telegram's [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR).
 
 **Based on the Oh My Term keyboard, from [PocketNT](https://github.com/everettjf/PocketNT)** (revision fab43f1c). This is a changed version and
 not made, checked or supported by the authors of PocketNT or Oh My Term.
@@ -18,6 +19,8 @@ not made, checked or supported by the authors of PocketNT or Oh My Term.
   brings the letters back, as does **ABC**. Hold ?123, or tap **12/34**, for a number pad.
 - **Globe**, left of the space: a tap goes between English and Russian or Ukrainian, whichever was used last; holding it changes between these
   two. With only one of them switched on, holding it opens another keyboard, and with a single language a tap does.
+- **Microphone**, at the very right of the PC keys: a tap starts voice typing in the language of the keys and the next tap ends it; or hold it while you
+  speak. Slide down to the square to discard. After a tap each sentence is written when it is complete, and 30 silent seconds end it.
 - **Letters**: swipe up for the small character, down for a capital, left or right to move the cursor, hold for more. Joined letters, as in Gboard:
   hold і for ї, г for ґ, ь for ' (Ukrainian), е for ё, ь for ъ (Russian).
 - With a Cyrillic layout shortcuts go by the place of the key: Ctrl with С is Ctrl+C.
@@ -32,8 +35,10 @@ not made, checked or supported by the authors of PocketNT or Oh My Term.
 
 ## Privacy
 
-No permission for the network. Nothing typed is stored or logged. Clipboard history stays in memory until the keyboard is closed by Android;
-snippets and settings, which you make yourself, are stored in the app.
+Nothing typed or said is stored, logged or sent. Speech is recognised on the device. The permission for the network is there for one download, when the
+microphone is first tapped: the speech model, 35 MB, from Telegram's page at Hugging Face, checked against a fixed SHA-256. The web page of the keyboard
+cannot reach the network. What was copied (the last 30 texts, except what password managers mark as secret) stays in memory until Android ends the
+keyboard; snippets and settings, which you make yourself, are stored in the app.
 
 ## Build
 
@@ -43,6 +48,8 @@ the tests, which use the screen for some minutes. A debug build lets adb look in
 - `res/raw/omta.html`: the keyboard, one web page. Its first commit here is PocketNT's unchanged file, so `git log -p` shows every change.
 - `KeyboardService.java`: shows the page and gives it the object `Phone`. `Keys.java`: from Windows' key codes to Android's.
 - `SettingsActivity.java`, `Slider.java`: the settings.
+- `Voice.java`, `native/voice.c`: voice typing. `native/tinyasr` is the library [tinyasr](https://github.com/dkaraush/tinyasr), unchanged, revision 82df8aaa,
+  Apache License 2.0; `native/build.sh` builds it with Termux's `rust` and `clang`. It uses Silero VAD (MIT).
 
 ## Licence
 

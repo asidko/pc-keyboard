@@ -7,7 +7,8 @@
      languages; layouts for Russian and Ukrainian; settings are kept by the app, which has pages for them, too; the editors of
      clips and snippets take the keys of this keyboard; the symbols used last stay in memory and are never stored;
      terminal codes in shortcuts and snippets become key presses; Sym shows two pages
-     of symbols in the places that Gboard has made usual, and the lowest row and the row of numbers follow it, too. -->
+     of symbols in the places that Gboard has made usual, and the lowest row and the row of numbers follow it, too.
+     On 2027-01-01: Russian and Ukrainian share the globe key; a key for voice typing; the app keeps the clipboard's history. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -892,7 +893,7 @@ html,body { margin:0; overflow:hidden; color:var(--omt-text); font:14px sans-ser
     grid-template-columns: 17.64fr 12.64fr 12.64fr 26.8fr 12.64fr 17.64fr;
 }
 .external #dock #softKeyboard .kb-aligned-row .kb-space { grid-column:auto; }
-#dock:not(.floating-keyboard) > :not(#softKeyboard) { display:none; }
+#dock:not(.floating-keyboard) > :not(#softKeyboard,#voiceDrop) { display:none; }
 #softKeyboard { display:block !important; }
 #win { touch-action:none; }
 #dock .floating-keyboard-resize {
@@ -1002,6 +1003,47 @@ body.theme-light {
     border-radius:calc(6px + var(--gap-x)) / calc(6px + var(--gap-y));
     background-clip:padding-box !important;
 }
+/* Voice typing: the key at the very right of the PC keys, and what lies over the others while it listens. */
+#softKeyboard #kbControls { position:relative; padding-right:calc(11.5% + 2px); }
+#dock #softKeyboard #kbControls .kb-mic { position:absolute; right:0; top:0; bottom:0; width:11.5%; height:auto; margin:0; }
+#softKeyboard .kb-mic { touch-action:none !important; }
+#softKeyboard #kbControls .kb-mic svg { width:calc(1.7 * var(--control-size)); height:calc(1.7 * var(--control-size)); pointer-events:none; }
+#softKeyboard #kbLine { position:relative; }
+#softKeyboard #kbLine .kb-mic svg { width:20px; height:20px; pointer-events:none; }
+#dock #softKeyboard .kb-mic.listening { background:var(--record) !important; color:white !important; animation:voiceGlow 1.6s ease-in-out infinite; }
+#dock { --record:#e5384d; }
+#voiceBar {
+    position:absolute; z-index:5; left:0; top:0; bottom:0; right:calc(11.5% + 2px); overflow:hidden;
+    display:flex; align-items:center; gap:10px; padding:0 6px 0 14px; border-radius:10px;
+    background:var(--omt-surface); color:var(--omt-text); font:400 15px/1.3 system-ui,sans-serif;
+}
+#voiceBar[hidden] { display:none; }
+#kbLine #voiceBar { right:46px; }
+#voiceDot { flex:none; width:14px; height:14px; border-radius:50%; background:var(--record); animation:voiceBeat 1.2s ease-in-out infinite; }
+#voiceTime { flex:none; min-width:2.4em; font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
+#voiceWave { flex:0 1 110px; min-width:0; height:60%; max-height:34px; }
+#voiceText { flex:1; min-width:0; max-height:2.6em; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; }
+#kbLine #voiceText { max-height:1.3em; }
+#voiceText span { overflow-wrap:anywhere; }
+#voiceText.hint { color:var(--omt-muted); }
+#voiceEnd { flex:none; width:40px; align-self:stretch; border:0; background:none; color:var(--omt-muted); font-size:17px; }
+#voicePart { position:absolute; left:0; bottom:0; height:3px; width:0; background:var(--omt-accent); transition:width .2s linear; }
+#voiceBar.finish #voiceDot { animation:none; opacity:.45; }
+#voiceBar:is(.load,.note) :is(#voiceDot,#voiceTime,#voiceWave), #voiceBar:not(.load) #voicePart,
+#voiceBar:is(.finish,.note,.held) #voiceEnd { display:none; }
+/* Below the finger that holds the key. */
+#voiceDrop {
+    position:absolute; z-index:60; width:84px; height:84px; border-radius:18px; display:flex; flex-direction:column; gap:3px;
+    align-items:center; justify-content:center; background:var(--omt-surface-raised); color:var(--record);
+    border:2px solid var(--record); box-shadow:0 6px 24px #0009; font:600 12px/1 system-ui,sans-serif; pointer-events:none;
+    animation:voiceDrop .16s ease-out; transition:background .12s,color .12s,transform .12s;
+}
+#voiceDrop[hidden] { display:none; }
+#voiceDrop b { font-size:26px; font-weight:400; }
+#voiceDrop.over { background:var(--record); color:white; transform:scale(1.1); }
+@keyframes voiceBeat { 50% { transform:scale(.7); opacity:.5; } }
+@keyframes voiceGlow { 50% { box-shadow:0 0 0 4px #e5384d55; } }
+@keyframes voiceDrop { from { transform:translateY(-14px) scale(.8); opacity:0; } }
 #gapHelp { grid-column:1 / -1; line-height:1.4 !important; padding-bottom:4px; }
 #dock:has(dialog[open]) #kbLibraryPanel { visibility:hidden; }
 #dock .kb-library-editor { z-index:200; }
@@ -1026,8 +1068,16 @@ body.theme-light {
                     <div class="kb-line" id="kbLineKeys"></div>
                     <button type="button" class="kb-key kb-icon" data-lp="snippets" data-act="toggle-clipboard-panel" data-i18n-title="kb_clipboard_key" data-i18n-aria-label="kb_clipboard_key" aria-label="Clipboard history (hold for snippets)"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8m-8 4h8"/></svg></button>
                     <button type="button" class="kb-key kb-icon" data-act="toggle-settings-panel" data-i18n-title="softkey_settings">&#x2699;</button>
+                    <button type="button" class="kb-key kb-icon kb-mic" aria-label="Voice typing"></button>
                 </div>
                 <div id="kbControls">
+                    <button type="button" class="kb-key kb-icon kb-mic" aria-label="Voice typing"></button>
+                    <div id="voiceBar" hidden>
+                        <i id="voiceDot"></i><time id="voiceTime">0:00</time><canvas id="voiceWave"></canvas>
+                        <div id="voiceText"><span></span></div>
+                        <button type="button" id="voiceEnd" tabindex="-1" aria-label="Cancel">&#x2715;</button>
+                        <div id="voicePart"></div>
+                    </div>
                     <div class="kb-row">
                         <button class="kb-key kb-special" data-lp="repeat" data-act="soft-key" data-arg-key="Escape" data-i18n="softkey_escape" data-i18n-title="softkey_escape">Esc</button>
                         <button class="kb-key kb-mod" data-lp="combos" id="skCtrl2" data-act="toggle-modifier" data-arg-mod="ctrl" data-i18n="softkey_ctrl" data-i18n-title="softkey_ctrl">Ctrl</button>
@@ -3007,7 +3057,6 @@ const KB_CONFIG = {
     ]
   ]
 };
-const CLIPBOARD_HISTORY_LIMIT = 30;
 const CLIPBOARD_TEXT_LIMIT = 100000;
 const KEY_ROWS_HEIGHT = { min: 118, max: 222, step: 4, default: 158 };
 
@@ -3125,7 +3174,7 @@ class SoftKeyboard {
     // 键级 touch 绑定:防抢焦点 + 长按行为(repeat/popup/lock/hint)。
     // 动态渲染的键(renderQwerty/renderSymGrid)也走这里。
     _bindKeyTouch(btn) {
-        if (btn._kbBound || btn.closest('.kb-numpad-symbols, .kb-symbol-tabs, .kb-line')
+        if (btn._kbBound || btn.closest('.kb-numpad-symbols, .kb-symbol-tabs, .kb-line, .kb-mic')
             || (!btn.dataset.lp && btn.closest('.kb-symbol-scroll'))) return;
         btn._kbBound = true;
         btn.setAttribute('tabindex', '-1');
@@ -3336,7 +3385,7 @@ class SoftKeyboard {
 
         // Capture phase so we see ALL touches including those on buttons
         el.addEventListener('touchstart', (e) => {
-            if (e.target.closest('#kbLibraryPanel, .kb-library-editor, #kbSettingsPanel, .kb-numpad-symbols, .kb-symbol-tabs, .kb-symbol-scroll, .kb-line')) {
+            if (e.target.closest('#kbLibraryPanel, .kb-library-editor, #kbSettingsPanel, .kb-numpad-symbols, .kb-symbol-tabs, .kb-symbol-scroll, .kb-line, .kb-mic, #voiceBar')) {
                 originX = null;
                 return;
             }
@@ -4353,7 +4402,7 @@ class SoftKeyboard {
                 ? await this.host.confirmClearClipboard()
                 : window.confirm(title);
             if (!confirmed) return;
-            try { this._clips = []; } catch (_) {}
+            Phone.clearClips();
             this._renderClipboardHistory();
         });
         const editor = document.getElementById('kbClipboardEdit');
@@ -4388,16 +4437,12 @@ class SoftKeyboard {
         // The Android host notifies us when the shared clipboard changes.
     }
 
-    // Clipboard text stays in memory for the lifetime of this keyboard.
+    // The app collects what is copied, also while no keys are shown, and keeps it in memory only.
     _readClipboardHistory() {
-        return this._clips || [];
+        return JSON.parse(Phone.clips());
     }
 
     rememberClipboardText(text) {
-        if (!text || typeof text !== 'string' || text.length > CLIPBOARD_TEXT_LIMIT) return;
-        const old = this._readClipboardHistory();
-        if (old[0]?.text === text) return;
-        this._clips = [{text, at:Date.now()}, ...old.filter(c => c.text !== text)].slice(0, CLIPBOARD_HISTORY_LIMIT);
         this._renderClipboardHistory();
     }
 
@@ -5116,6 +5161,7 @@ function applyControls() {
     const line = store.getItem('controls') === 'line';
     dock.classList.toggle('one-line', line);
     byId('kbLine').hidden = !line;
+    byId(line ? 'kbLine' : 'kbControls').append(byId('voiceBar'));
     for (const button of byId('controls').children) button.classList.toggle('active', (button.dataset.kind === 'line') === line);
 }
 for (const button of byId('controls').children) {
@@ -5353,10 +5399,11 @@ kb.syncLibraryEditorViewport = insets => {
     return open;
 };
 window.refreshClipboard = () => {
-    if (kb._libraryTab === 'clipboard') void kb._readClipboardText({explicit:true});
+    kb._renderClipboardHistory();
 };
 window.resetKeys = () => {
     releaseWin();
+    dropVoiceKey();
     kb.cancelAllHolds();
     kb.clearModifiers();
 };
@@ -5420,6 +5467,128 @@ new MutationObserver(report).observe(dock, {attributes:true, subtree:true, child
     document.addEventListener('click', dispatchAction);
     document.addEventListener('change', dispatchAction);
     document.addEventListener('contextmenu', dispatchAction);
+
+// ---- Voice typing. The app listens and writes; here are the key and what it shows. ----
+const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'
+    + '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+const STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+const micKeys = [...document.querySelectorAll('.kb-mic')], voiceBar = byId('voiceBar'), drop = document.createElement('div');
+drop.id = 'voiceDrop';
+drop.hidden = true;
+drop.innerHTML = '<b>✕</b><span>Discard</span>';
+dock.append(drop);
+let voiceState = 'idle', voiceLive = false, voiceSince = 0, voiceClock = 0, voiceNote = 0, voicePress = null, voiceLevels = [];
+function showVoice() {
+    const on = voiceState === 'listen', held = !!voicePress?.held;
+    voiceBar.hidden = voiceState === 'idle';
+    voiceBar.className = voiceState + (held ? ' held' : '');
+    for (const key of micKeys) {
+        key.classList.toggle('listening', on);
+        key.innerHTML = on && voiceLive ? STOP : MIC;
+    }
+    drop.hidden = !(on && held);
+}
+function voiceSays(text, hint) {
+    byId('voiceText').firstElementChild.textContent = text;
+    byId('voiceText').classList.toggle('hint', !!hint);
+}
+function tickVoice() {
+    const s = Math.floor((performance.now() - voiceSince) / 1000);
+    byId('voiceTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function drawVoice() {
+    const canvas = byId('voiceWave'), w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
+    const pen = canvas.getContext('2d'), step = 5 * devicePixelRatio, count = Math.floor(w / step);
+    pen.fillStyle = getComputedStyle(dock).getPropertyValue('--record');
+    for (let i = 0; i < count; i++) {
+        const level = voiceLevels[voiceLevels.length - count + i] ?? 0, tall = Math.max(step * .6, level * h);
+        pen.globalAlpha = .35 + .65 * i / count;
+        pen.beginPath();
+        pen.roundRect(i * step, (h - tall) / 2, step * .6, tall, step * .3);
+        pen.fill();
+    }
+}
+window.voice = now => {
+    if (now.state === 'level') {
+        voiceLevels = [...voiceLevels.slice(-99), now.level];
+        return drawVoice();
+    }
+    if (now.state === 'words') return voiceSays(now.text);
+    const before = voiceState;
+    clearTimeout(voiceNote);
+    voiceState = now.state;
+    if (voiceState === 'listen') {
+        voiceLive = !!now.live;
+        if (before !== 'listen') {
+            voiceSince = performance.now();
+            voiceLevels = [];
+            clearInterval(voiceClock);
+            voiceClock = setInterval(tickVoice, 250);
+            tickVoice();
+            voiceSays('Speak now', true);
+        }
+    } else clearInterval(voiceClock);
+    if (voiceState === 'load') {
+        voiceSays(`Getting the speech model, once: ${Math.round(now.part * 100)}% of 35 MB`);
+        byId('voicePart').style.width = now.part * 100 + '%';
+    } else if (voiceState === 'note') {
+        voiceSays(now.text);
+        voiceNote = setTimeout(() => window.voice({state:'idle'}), 4000);
+    }
+    showVoice();
+    if (voiceState === 'listen') drawVoice();
+};
+byId('voiceEnd').onclick = () => Phone.voice('cancel', '');
+const overDrop = e => {
+    const r = drop.getBoundingClientRect();
+    return !drop.hidden && e.clientX > r.left - 24 && e.clientX < r.right + 24 && e.clientY > r.top - 6 && e.clientY < r.bottom + 40;
+};
+// A short tap leaves it listening until the next tap; after a longer press it stops with the finger.
+function dropVoiceKey() {
+    clearTimeout(voicePress?.timer);
+    voicePress = null;
+    showVoice();
+}
+for (const key of micKeys) {
+    key.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+    key.onpointerdown = e => {
+        if (voicePress) return;
+        key.setPointerCapture(e.pointerId);
+        if (voiceState === 'listen') {
+            kb._vibrate(15);
+            return Phone.voice('stop', '');
+        }
+        if (voiceState !== 'idle' && voiceState !== 'note') return;
+        kb._vibrate(15);
+        Phone.voice('start', language);
+        const press = voicePress = { id: e.pointerId, held: false };
+        press.timer = setTimeout(() => {
+            press.held = true;
+            const r = key.getBoundingClientRect(), d = dock.getBoundingClientRect();
+            drop.style.left = Math.min(r.left + r.width / 2 - 42, d.right - 90) - d.left + 'px';
+            drop.style.top = r.bottom + 14 - d.top + 'px';
+            drop.classList.remove('over');
+            showVoice();
+        }, 300);
+    };
+    key.onpointermove = e => {
+        if (voicePress?.id !== e.pointerId || !voicePress.held) return;
+        const over = overDrop(e);
+        if (over !== drop.classList.contains('over')) kb._vibrate(15);
+        drop.classList.toggle('over', over);
+    };
+    key.onpointerup = e => {
+        if (voicePress?.id !== e.pointerId) return;
+        Phone.voice(!voicePress.held ? 'free' : overDrop(e) ? 'cancel' : 'stop', '');
+        dropVoiceKey();
+    };
+    key.onpointercancel = e => {
+        if (voicePress?.id !== e.pointerId) return;
+        Phone.voice('cancel', '');
+        dropVoiceKey();
+    };
+}
+showVoice();
 
 window.app = kb;
 applyControls();

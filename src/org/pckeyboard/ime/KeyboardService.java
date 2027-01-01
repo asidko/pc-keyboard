@@ -1,12 +1,15 @@
 // PC Keyboard. GPL v3, see LICENSE. The object Phone follows SoftKeys.java of PocketNT.
 package org.pckeyboard.ime;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.ClipData;
+import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.RectF;
@@ -34,9 +37,15 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Shows the page as a keyboard. Its view is as large as the screen and transparent, as in PocketNT; Android learns
@@ -47,12 +56,19 @@ public final class KeyboardService extends InputMethodService {
     /** The settings, all of them strings, under the names that the page gives them. */
     static final String SETTINGS = "settings";
     static final String THEME = "theme";
-    private static final int LONGEST = 100000;
+    private static final int LONGEST = 100000, CLIPS = 30;
+
+    /** What was copied, the newest first: [text, time]. Only in memory. */
+    private static final List<Object[]> clips = new ArrayList<>();
+    private static long clipSeen;
 
     private static KeyboardService running;
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ClipboardManager.OnPrimaryClipChangedListener changed = () -> run("window.refreshClipboard?.()");
+    private final ClipboardManager.OnPrimaryClipChangedListener changed = () -> {
+        noteClip();
+        run("window.refreshClipboard?.()");
+    };
     private final RectF keys = new RectF();  // in parts of the view's size
     private float docked;                    // height of the docked keys, also as a part; 0 if they float
     private volatile boolean secret;
@@ -61,12 +77,48 @@ public final class KeyboardService extends InputMethodService {
     private FrameLayout root;
     private WebView web;
     private AlertDialog dialog;
+    private Voice voice;
+    private String field = "";
 
     @Override public void onCreate() {
         super.onCreate();
         prefs = getSharedPreferences(SETTINGS, Context.MODE_PRIVATE);
         running = this;
         clipboard = getSystemService(ClipboardManager.class);
+        // All the time, not only while the keys are shown: most things are copied without them.
+        clipboard.addPrimaryClipChangedListener(changed);
+        voice = new Voice(this, new Voice.Keyboard() {
+            @Override public void show(JSONObject state) { run("window.voice?.(" + state + ")"); }
+            @Override public void write(String text) { KeyboardService.this.write(text); }
+            @Override public char before() {
+                InputConnection to = getCurrentInputConnection();
+                CharSequence text = to == null ? null : to.getTextBeforeCursor(1, 0);
+                return text == null || text.length() == 0 ? 0 : text.charAt(text.length() - 1);
+            }
+        });
+    }
+
+    /** Android's question was answered with yes. */
+    static void microphoneAllowed() {
+        if (running != null) running.voice.fetch();
+    }
+
+    private void noteClip() {
+        ClipData data = clipboard.getPrimaryClip();
+        if (data == null || data.getItemCount() == 0) return;
+        ClipDescription about = data.getDescription();
+        synchronized (clips) {
+            if (about.getTimestamp() == clipSeen) return;
+            clipSeen = about.getTimestamp();
+            // Password managers mark what they copy. The name is ClipDescription.EXTRA_IS_SENSITIVE, from Android 13 on.
+            if (about.getExtras() != null && about.getExtras().getBoolean("android.content.extra.IS_SENSITIVE")) return;
+            CharSequence item = data.getItemAt(0).getText();
+            if (item == null || item.length() > LONGEST || item.toString().trim().isEmpty()) return;
+            String text = item.toString();
+            clips.removeIf(clip -> clip[0].equals(text));
+            clips.add(0, new Object[] {text, System.currentTimeMillis()});
+            if (clips.size() > CLIPS) clips.remove(CLIPS);
+        }
     }
 
     /** The settings pages have changed something. On the main thread. */
@@ -143,6 +195,7 @@ public final class KeyboardService extends InputMethodService {
 
     @Override public void onDestroy() {
         running = null;
+        voice.cancel();
         clipboard.removePrimaryClipChangedListener(changed);
         if (dialog != null) dialog.dismiss();
         dispose();
@@ -157,19 +210,20 @@ public final class KeyboardService extends InputMethodService {
     @Override public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
         secret = isPassword(info.inputType);
+        String now = info.packageName + " " + info.fieldId;
+        if (secret || !now.equals(field)) voice.leave();  // what was said belongs to the field before
+        field = now;
     }
 
     @Override public void onWindowShown() {
         super.onWindowShown();
         if (web == null && root != null) load();
-        clipboard.removePrimaryClipChangedListener(changed);
-        clipboard.addPrimaryClipChangedListener(changed);
         run("window.refreshKeyboardTheme?.();window.refreshKeys?.()");
         strip();
     }
 
     @Override public void onWindowHidden() {
-        clipboard.removePrimaryClipChangedListener(changed);
+        voice.leave();
         if (dialog != null) dialog.dismiss();
         run("window.resetKeys?.()");
         super.onWindowHidden();
@@ -348,6 +402,41 @@ public final class KeyboardService extends InputMethodService {
             return text == null || text.length() > LONGEST ? "" : text.toString();
         }
 
+        /** All that was copied lately, as [{text, at}]. */
+        @JavascriptInterface public String clips() {
+            noteClip();
+            JSONArray out = new JSONArray();
+            synchronized (clips) {
+                try {
+                    for (Object[] clip : clips) out.put(new JSONObject().put("text", clip[0]).put("at", clip[1]));
+                } catch (JSONException impossible) {
+                    throw new IllegalStateException(impossible);
+                }
+            }
+            return out.toString();
+        }
+
+        @JavascriptInterface public void clearClips() {
+            synchronized (clips) { clips.clear(); }
+        }
+
+        /** start, free (go on without the finger), stop or cancel. */
+        @JavascriptInterface public void voice(String what, String language) {
+            active(() -> {
+                switch (what) {
+                    case "start":
+                        if (secret) voice.note(R.string.voice_secret);
+                        else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                            startActivity(new Intent(KeyboardService.this, MicrophoneActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        else voice.start(language);
+                        break;
+                    case "free": voice.free(); break;
+                    case "stop": voice.stop(); break;
+                    default: voice.cancel();
+                }
+            });
+        }
+
         @JavascriptInterface public void hide() { active(() -> requestHideSelf(0)); }
 
         @JavascriptInterface public void ime() {
@@ -370,7 +459,7 @@ public final class KeyboardService extends InputMethodService {
 
         @JavascriptInterface public void about() {
             active(() -> show(builder().setTitle(R.string.app_name)
-                .setMessage(getString(R.string.credit) + "\n\n" + getString(R.string.help) + "\n\n" + getString(R.string.private_note))
+                .setMessage(getString(R.string.credit) + "\n\n" + getString(R.string.voice_credit) + "\n\n" + getString(R.string.help) + "\n\n" + getString(R.string.private_note))
                 .setPositiveButton(R.string.source, (d, w) -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
                 .setNegativeButton(R.string.close, null)));
