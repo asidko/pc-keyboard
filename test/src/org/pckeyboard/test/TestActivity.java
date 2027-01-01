@@ -54,6 +54,8 @@ public final class TestActivity extends Activity {
             int[] at = new int[2];
             v.getLocationOnScreen(at);
             Log.i(TAG, "at " + (at[0] + 150) + " " + (at[1] + v.getHeight() / 2));
+            field.getLocationOnScreen(at);
+            Log.i(TAG, "field " + (at[0] + field.getWidth() / 2) + " " + (at[1] + field.getHeight() / 2));
         });
         list.addView(field);
         list.addView(beside);

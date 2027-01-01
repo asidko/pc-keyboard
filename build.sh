@@ -24,7 +24,7 @@ RES=()
 if [ -d $S/res ]; then aapt2 compile --dir $S/res -o "$O/res.zip"; RES=("$O/res.zip"); fi
 aapt2 link -o "$O/base.apk" -I "$JAR" --manifest $S/AndroidManifest.xml --java "$O/gen" "${LINK[@]}" "${RES[@]}"
 # shellcheck disable=SC2046
-javac --release 17 -Xlint:-options -nowarn -classpath "$JAR" -d "$O/classes" $(find $S/src "$O/gen" -name '*.java')
+javac --release 17 -Xlint:all,-deprecation ${CI:+-Werror} -classpath "$JAR" -d "$O/classes" $(find $S/src "$O/gen" -name '*.java')
 # shellcheck disable=SC2046
 d8 --release --min-api 30 --lib "$JAR" --output "$O/dex" $(find "$O/classes" -name '*.class')
 (cd "$O/dex" && zip -q -X ../base.apk classes.dex)

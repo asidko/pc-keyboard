@@ -1,24 +1,18 @@
-"""All tests on the tablet, about three minutes. Needs PC-Keyboard-debug.apk and PC-Keyboard-Test.apk. usage: run.py FOLDER-FOR-PICTURES"""
+"""All tests on the tablet, about three minutes. Needs PC-Keyboard-debug.apk and PC-Keyboard-Test.apk. usage: run.py FOLDER-FOR-PICTURES [typing] [fields] [landscape]"""
 import sys
 from drive import *
-out = sys.argv[1]; results = []
+out = sys.argv[1]
 
-def check(name, got, want):
-    ok = want(got) if callable(want) else got == want
-    results.append((ok, name)); print('ok  ' if ok else 'FAIL', name, '' if ok else repr(got), flush=True)
-def after(action, wait=.35):
-    log(True); action(); time.sleep(wait); return log()
-def last(lines, kind='text '):
-    found = [l[len(kind):] for l in lines if l.startswith(kind)]
-    return found[-1] if found else None
-def keys(lines): return [l[4:] for l in lines if l.startswith('key ') and 'SHIFT_LEFT' not in l.split(' meta')[0] and 'CTRL_LEFT' not in l.split(' meta')[0]]
+def keys(lines): return lambda: [l[4:] for l in lines() if l.startswith('key ') and 'SHIFT_LEFT' not in l.split(' meta')[0] and 'CTRL_LEFT' not in l.split(' meta')[0]]
 def fresh(kind, turn):
-    field(kind, turn); time.sleep(1); p = Page(); p.set(languages='en', controls='block', gap='2'); return p
+    field(kind, turn); p = Page()
+    assert wait(lambda: p.js('innerWidth > innerHeight') == (turn == 0)), 'the screen did not turn'
+    p.calm(); p.set(languages='en', controls='block', gap='2'); return p
 
 def typing():
     p = fresh('lines', 1); shot(out + '/portrait-en.png')
     for k in 'abcdefghijklmnopqrstuvwxyz': p.letter(k)
-    time.sleep(.4); check('letters', last(log()), 'abcdefghijklmnopqrstuvwxyz')
+    check('letters', last(log), 'abcdefghijklmnopqrstuvwxyz')
     def both(): p.key('#skCtrl2'); p.letter('a')
     after(both); check('Backspace deletes the selection', last(after(lambda: p.key('.kb-letters .kb-icon', '⌫'))), '')
     def shifted(): p.key('#skShift'); p.letter('q'); p.letter('w')
@@ -30,7 +24,7 @@ def typing():
     check('Enter: new line', last(after(lambda: p.key('.kb-letters .kb-enter'))), 'QwE3 \\n')
     check('Tab', last(after(lambda: p.key('Tab'))), 'QwE3 \\n\\t')
     x, y = p.at('.kb-letters .kb-icon', '⌫')
-    check('hold Backspace: repeats', last(after(lambda: swipe(x, y, x, y, 1500))), '')
+    check('hold Backspace: repeats', last(after(lambda: swipe(x, y, x, y, 2500))), '')
     p.key('?123'); p.key('.kb-pad'); time.sleep(.2)
     def digits():
         for k in '1234567890': p.key('.kb-numpad .kb-key', k)
@@ -39,9 +33,9 @@ def typing():
     def page(keys):
         for k in keys: p.key('#signLayer .kb-sign', k)
     first, second = '1234567890@#$_&-+()/*"\':;!?,.', '~`|•√π÷×§∆£¢€¥^°={}\\%©®™✓[]<>'
-    check('symbols', last(after(lambda: page(first), .6)), '1234567890' + first)
+    check('symbols', last(after(lambda: page(first))), '1234567890' + first)
     p.key('=\\<'); time.sleep(.2); shot(out + '/portrait-sym2.png')
-    check('symbols, page 2', last(after(lambda: page(second), .6)), '1234567890' + first + second)
+    check('symbols, page 2', last(after(lambda: page(second))), '1234567890' + first + second)
     p.key('ABC')
     check('Home', last(after(lambda: p.key('[data-arg-key=Home]')), 'sel '), '0 0')
     check('→', last(after(lambda: p.key('[data-arg-key=ArrowRight]')), 'sel '), '1 1')
@@ -54,13 +48,13 @@ def typing():
     check('Esc', keys(after(lambda: p.key('Esc'))), ['KEYCODE_ESCAPE meta 0'])
     tap(*p.at('[data-arg-key=ArrowUp]')); time.sleep(.2)
     def chord(k): p.key('#skCtrl2'); p.letter(k)
-    text = last(after(lambda: (p.key('End'), p.letter('z'))))
+    text = settled(last(after(lambda: (p.key('End'), p.letter('z')))))
     n = str(len(text))
     check('Ctrl+A', last(after(lambda: chord('a')), 'sel '), '0 ' + n)
     after(lambda: chord('c')); after(lambda: p.key('End'))
-    check('Ctrl+C, Ctrl+V', last(after(lambda: chord('v'), .8)), text * 2)
-    after(lambda: chord('a')); check('Ctrl+X', last(after(lambda: chord('x'), .6)), '')
-    check('Ctrl+Z', last(after(lambda: chord('z'), .6)), text * 2)
+    check('Ctrl+C, Ctrl+V', last(after(lambda: chord('v'))), text * 2)
+    after(lambda: chord('a')); check('Ctrl+X', last(after(lambda: chord('x'))), '')
+    check('Ctrl+Z', last(after(lambda: chord('z'))), text * 2)
     # One line, space, languages
     p.set(controls='line'); shot(out + '/portrait-line.png')
     for i in range(1, 13):
@@ -70,9 +64,9 @@ def typing():
     p.set(gap='2', languages='en,ru,uk')
     after(lambda: chord('a')); after(lambda: p.key('.kb-letters .kb-icon', '⌫'))
     for lang, rows in (('ru', 'йцукенгшщзхфывапролджэячсмитьбю'), ('uk', 'йцукенгшщзхфівапролджєячсмитьбю')):
-        x, y = p.at('.kb-language'); swipe(x, y, x, y, 40 if lang == 'ru' else 700); time.sleep(.3); shot(out + f'/portrait-{lang}.png'); log(True)
+        x, y = p.at('.kb-language'); swipe(x, y, x, y, 40 if lang == 'ru' else 1200); time.sleep(.3); shot(out + f'/portrait-{lang}.png'); log(True)
         for k in rows: p.letter(k)
-        time.sleep(.4); check('letters ' + lang, last(log()), rows)
+        check('letters ' + lang, last(log), rows)
         check('Ctrl+A on its place ' + lang, last(after(lambda: chord('ф')), 'sel '), '0 ' + str(len(rows)))
         after(lambda: p.key('.kb-letters .kb-icon', '⌫'))
     p.key('.kb-language'); time.sleep(.3)
@@ -83,22 +77,23 @@ def fields():
     p = fresh('send', 1); p.letter('a')
     check('Enter: the action of the field', last(after(lambda: p.key('.kb-letters .kb-enter')), 'action '), '4'); p.close()
     p = fresh('password', 1); p.letter('a')
-    check('password: the page knows', p.js('Phone.secret()'), True); p.close()
+    check('password: the page knows', lambda: p.js('Phone.secret()'), True); p.close()
 
 def landscape():
-    log(True); p = fresh('lines', 0); time.sleep(.5); beside = [int(n) for n in last(log(), 'at ').split()]; p.set(landscape_floating='1'); shot(out + '/landscape-floating.png')
+    p = fresh('lines', 0); beside = [int(n) for n in settled(last(log, 'at ')).split()]; p.set(landscape_floating='1'); shot(out + '/landscape-floating.png')
     check('floats', p.js('floating'), True)
     check('touch beside it reaches the app', after(lambda: tap(*beside)), lambda l: 'button' in l)
-    p.letter('k'); time.sleep(.3); check('letter while it floats', last(log()), 'k')
-    p.set(landscape_floating='0'); time.sleep(.5); shot(out + '/landscape-docked.png'); p.letter('m'); time.sleep(.3)
-    check('letter docked in landscape', last(log()), 'km')
+    check('letter while it floats', last(after(lambda: p.letter('k'))), 'k')
+    p.set(landscape_floating='0'); time.sleep(.5); shot(out + '/landscape-docked.png')
+    check('letter docked in landscape', last(after(lambda: p.letter('m'))), 'km')
     p.close()
 
 if __name__ == '__main__':
     import traceback
+    parts = [{'typing': typing, 'fields': fields, 'landscape': landscape}[name] for name in sys.argv[2:]] or [typing, fields, landscape]
     with keyboard():
-        field(); time.sleep(1); p = Page(); mine = p.js("['languages','language','controls','gap','landscape.floating'].map(k => [k, store.getItem(k)])"); p.close()
-        for part in (typing, fields, landscape):
+        field(); p = Page(); mine = p.js("['languages','language','controls','gap','landscape.floating'].map(k => [k, store.getItem(k)])"); p.close()
+        for part in parts:
             try: part()
             except SystemExit: raise
             except Exception: traceback.print_exc(); results.append((False, part.__name__ + ' stopped'))
@@ -106,4 +101,4 @@ if __name__ == '__main__':
             field(); p = Page()
             p.js(f"{json.dumps(mine)}.forEach(([k, v]) => v === null ? store.removeItem(k) : store.setItem(k, v)); reloadSettings()"); p.close()
         finally: leave()
-    print(sum(o for o, _ in results), 'of', len(results), 'passed; failed:', [n for o, n in results if not o])
+    finish()
