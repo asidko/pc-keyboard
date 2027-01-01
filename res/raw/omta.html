@@ -3217,7 +3217,7 @@ function renderLetters() {
 }
 // Russian and Ukrainian are one group. The globe goes between English and the one of them that is in use; holding it takes the other one.
 function inGroup() {
-    const group = languages.filter(name => name !== 'en'), last = store.getItem('cyrillic');
+    const group = languages.filter(name => name !== 'en'), last = language === 'en' ? store.getItem('cyrillic') : language;
     return { group, now: group.includes(last) ? last : group[0] };
 }
 function otherInGroup() {
