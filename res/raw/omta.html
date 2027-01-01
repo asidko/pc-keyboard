@@ -852,7 +852,8 @@ body.theme-light {
 /* The row of numbers, a little lower than the letters. Symbols and numbers have one row less and share out its height. */
 #softKeyboard { --number-row:calc(.9 * var(--kb-expanded-key-height)); }
 #dock #softKeyboard .kb-number-row .kb-key { height:var(--number-row); }
-#softKeyboard .kb-number-row .kb-alt, #softKeyboard .kb-letter .kb-alt:empty { display:none; }
+/* The letters stay clean: their symbols come with a swipe up or a long press. */
+#softKeyboard .kb-letter .kb-alt { display:none; }
 #dock.numbers :is(#signLayer,#numPadLayer) { --tall:calc(var(--kb-expanded-key-height) + (var(--number-row) + 2px) / 4); }
 #dock.numbers :is(#signLayer .kb-row,.kb-numpad) { --kb-expanded-key-height:var(--tall); }
 #dock #softKeyboard .kb-pad { white-space:pre; line-height:1; }
@@ -2397,7 +2398,7 @@ class SoftKeyboard {
         const pw = popup.offsetWidth, ph = popup.offsetHeight;
         let left = r.left + r.width / 2 - pw / 2;
         left = Math.max(6, Math.min(left, window.innerWidth - pw - 6));
-        let top = r.top - ph - 10;
+        let top = r.top - ph - 34; // clear of the finger
         if (top < 44) top = 44;
         popup.style.left = left + 'px';
         popup.style.top = top + 'px';
@@ -2407,11 +2408,12 @@ class SoftKeyboard {
             const b = c.el.getBoundingClientRect();
             c.cx = b.left + b.width / 2;
         });
-        this._popup = { key, cells, sel: null };
+        this._popup = { key, cells, sel: null, box: popup.getBoundingClientRect() };
         // 默认选中大写格(倒数第二);无大写键选中末格
         const joined = cfg.hold && (this.modifiers.shift || this.modifiers.caps ? cfg.hold.toUpperCase() : cfg.hold);
         if (joined) this._setPopupSel((cells.find(c => c.ch === joined) ?? cells[0]).el);
         else this._setPopupSel(cells[cells.length - (upper !== key ? 2 : 1)].el);
+        this._popup.first = this._popup.sel;
     }
 
     _setPopupSel(el) {
@@ -2497,7 +2499,10 @@ class SoftKeyboard {
         // 反馈,取消语义已在 SHRINK_START 生效)。拖回范围内按比例恢复并
         // 继续选择。正常选格的短滑(30~60px)不受影响。
         const o = this._touchOrigin;
-        const dist = o ? Math.hypot(t.clientX - o.x, t.clientY - o.y) : 0;
+        const moved = o ? Math.hypot(t.clientX - o.x, t.clientY - o.y) : 0;
+        // Every character of a row can be reached: only leaving the row and the way to it cancels.
+        const box = this._popup.box, away = (v, a, b) => Math.max(a - v, 0, v - b);
+        const dist = box && o ? Math.hypot(away(t.clientX, Math.min(box.left, o.x), Math.max(box.right, o.x)), away(t.clientY, box.top, o.y)) : moved;
         const k = Math.max(0, Math.min(1, (dist - this.POPUP_SHRINK_START)
             / (this.POPUP_GONE_RADIUS - this.POPUP_SHRINK_START)));
         const inner = document.getElementById('keyPopupInner');
@@ -2522,11 +2527,8 @@ class SoftKeyboard {
             this._gridDirSelect(t);
             return;
         }
-        // 上滑超过阈值 → 选中第一个候选;左右滑取最近中心
-        if (this._touchOrigin && this._touchOrigin.y - t.clientY > 36) {
-            this._setPopupSel(this._popup.cells[0].el);
-            return;
-        }
+        // A finger is never quite still: near the place where it went down the first choice stays.
+        if (moved < 24) return this._setPopupSel(this._popup.first);
         let best = null, bestD = Infinity;
         for (const c of this._popup.cells) {
             const d = Math.abs(t.clientX - c.cx);

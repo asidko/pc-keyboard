@@ -55,7 +55,7 @@ Voice typing downloads its speech model (35 MB) when you first tap the microphon
 - With a Cyrillic layout shortcuts go by the place of the key: Ctrl with С is Ctrl+C.
 
 **Letters and symbols**
-- Swipe up on a letter for the small character, down for a capital, left or right to move the cursor. Hold for more.
+- Swipe up on a letter for its symbol, down for a capital, left or right to move the cursor. Hold for more.
 - Joined letters, as in Gboard: hold і for ї, г for ґ, ь for ' (Ukrainian), е for ё, ь for ъ (Russian).
 - **?123** shows two pages of symbols; `=\<` turns the page. Hold a symbol for its relatives. A space or Enter after a symbol brings the letters
   back, as does **ABC**. Hold ?123, or tap **12/34**, for a number pad.

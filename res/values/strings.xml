@@ -57,7 +57,7 @@
     <string name="scrub">Cursor speed</string>
     <string name="slop">Distance before a swipe starts</string>
     <string name="gesture_up">Swipe up on a letter</string>
-    <string name="gesture_up_more">Types the small character above it</string>
+    <string name="gesture_up_more">Types its symbol, the first one that a long press shows</string>
     <string name="gesture_down">Swipe down on a letter</string>
     <string name="gesture_down_more">Types the capital</string>
     <string name="gesture_side">Swipe left or right</string>
